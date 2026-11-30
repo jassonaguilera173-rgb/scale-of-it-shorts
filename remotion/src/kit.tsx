@@ -76,8 +76,8 @@ const EndCard: React.FC<{at: number}> = ({at}) => {
   );
 };
 
-/** Wraps a scene: background, source line, end card (last line), optional prompter and narration. */
-export const Shell: React.FC<{def: ShortDef; prompter?: boolean; audio?: string}> = ({def, prompter, audio}) => {
+/** Wraps a scene: background, source line, end card (last line; noEnd drops it), optional prompter and narration. */
+export const Shell: React.FC<{def: ShortDef; prompter?: boolean; audio?: string; noEnd?: boolean}> = ({def, prompter, audio, noEnd}) => {
   const t = useT();
   const endAt = def.lines[def.lines.length - 1][0];
   const {Scene} = def;
@@ -85,8 +85,8 @@ export const Shell: React.FC<{def: ShortDef; prompter?: boolean; audio?: string}
     <AbsoluteFill style={{background: BG, fontFamily: FONT, color: 'white'}}>
       {audio ? <Audio src={staticFile(audio)} /> : null}
       <Scene />
-      <div style={{position: 'absolute', top: 1490, width: '100%', textAlign: 'center', fontSize: 28, color: '#6f7499', opacity: 1 - ramp(t, endAt - 0.3, endAt)}}>Source: {def.source}</div>
-      {t >= endAt - 0.1 ? <EndCard at={endAt} /> : null}
+      <div style={{position: 'absolute', top: 1490, width: '100%', textAlign: 'center', fontSize: 28, color: '#6f7499', opacity: noEnd ? 1 : 1 - ramp(t, endAt - 0.3, endAt)}}>Source: {def.source}</div>
+      {!noEnd && t >= endAt - 0.1 ? <EndCard at={endAt} /> : null}
       {prompter ? <Prompter lines={def.lines} /> : null}
     </AbsoluteFill>
   );
