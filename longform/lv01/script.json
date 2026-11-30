@@ -1,0 +1,192 @@
+[
+ {
+  "id": "open",
+  "text": "This is Pip. Pip is about one point seven meters tall, roughly the height of an average person. And today, Pip is going to measure the universe. Not with a ruler, but with whatever we just measured. At every step, the last thing becomes the new ruler. By the end, we'll reach something ninety-three billion light-years across. Along the way, a few of these numbers will genuinely mess with your head. So, how big is everything in space? Let's find out.",
+  "cues": [
+   "Pip is about",
+   "measure the universe",
+   "the new ruler",
+   "ninety-three billion",
+   "how big is everything"
+  ]
+ },
+ {
+  "id": "earth",
+  "text": "Step one: Earth. Our planet is twelve thousand, seven hundred and forty-two kilometers wide. Stack people like Pip head to toe, and you'd need about seven and a half million of them to reach straight through it. The tallest mountain on Earth, Everest, is less than nine kilometers high. That's less than a tenth of a percent of Earth's width. Seen from space, even the highest peaks barely make a wrinkle. It's big, but not that big for light. In a single second, light could race around Earth about seven and a half times.",
+  "cues": [
+   "Step one",
+   "twelve thousand",
+   "seven and a half million",
+   "Everest",
+   "tenth of a percent",
+   "barely make a wrinkle",
+   "single second",
+   "seven and a half times"
+  ]
+ },
+ {
+  "id": "moon",
+  "text": "Now the Moon. It's three thousand, four hundred and seventy-four kilometers across, a bit more than a quarter of Earth. But the real surprise is the gap between them. On average, the Moon sits three hundred and eighty-four thousand kilometers away. That gap is so wide that every other planet in the solar system, Mercury, Venus, Mars, Jupiter, Saturn, Uranus and Neptune, lined up side by side, would fit inside it. With a little room to spare. The Apollo astronauts needed about three days to cross it.",
+  "cues": [
+   "Now the Moon",
+   "a quarter of Earth",
+   "the gap between",
+   "three hundred and eighty-four",
+   "Mercury",
+   "room to spare",
+   "Apollo"
+  ]
+ },
+ {
+  "id": "planets",
+  "text": "So let's meet them properly. Venus is almost Earth's twin, about ninety-five percent as wide. Mars is about half as wide as Earth. Then there's Jupiter. Eleven Earths fit across its face, and about thirteen hundred Earths could fit inside it. Saturn is a little smaller, but its main rings stretch about two hundred and eighty thousand kilometers from edge to edge. That's nearly three quarters of the way from Earth to the Moon. And yet, in many places, those rings are only about ten meters thick. Further out, Uranus and Neptune, the ice giants, are each about four times wider than Earth.",
+  "cues": [
+   "Venus is almost",
+   "Mars is about",
+   "Then there's Jupiter",
+   "Eleven Earths",
+   "thirteen hundred",
+   "Saturn is",
+   "three quarters",
+   "ten meters thick",
+   "Uranus and Neptune"
+  ]
+ },
+ {
+  "id": "sun",
+  "text": "And then, the Sun. One hundred and nine Earths would fit across it. Fill it up, and it would hold about one point three million Earths. The Sun alone holds more than ninety-nine point eight percent of all the mass in the solar system. Every planet, moon and asteroid together is just the leftover crumbs. Even its light needs time to reach us: about eight minutes and twenty seconds. So when you look at the Sun, you're seeing it as it was eight minutes ago.",
+  "cues": [
+   "the Sun.",
+   "One hundred and nine",
+   "one point three million",
+   "ninety-nine point eight",
+   "leftover crumbs",
+   "eight minutes and twenty",
+   "eight minutes ago"
+  ]
+ },
+ {
+  "id": "cta",
+  "text": "Quick pause. If you like seeing how big things really are, subscribe. There's a new trip like this every week, and new Shorts every day. Okay. Pip, back to work.",
+  "cues": [
+   "Quick pause",
+   "subscribe",
+   "new trip",
+   "back to work"
+  ]
+ },
+ {
+  "id": "stars",
+  "text": "Because our Sun is actually a pretty ordinary star. Sirius, the brightest star in our night sky, is about one point seven times as wide. Rigel, in Orion's foot, is close to eighty times wider. Now take Betelgeuse, the red shoulder of Orion. Astronomers estimate it's around seven hundred times wider than the Sun. Put Betelgeuse where our Sun is, and it would swallow Mercury, Venus, Earth and Mars. And it's not even the biggest. Stephenson two eighteen may be around two thousand times wider than the Sun. These sizes are hard to measure, and the estimates keep changing. But if that one's right, its surface would reach out past the orbit of Jupiter.",
+  "cues": [
+   "pretty ordinary",
+   "Sirius",
+   "Rigel",
+   "Betelgeuse",
+   "seven hundred times",
+   "swallow Mercury",
+   "not even the biggest",
+   "Stephenson",
+   "hard to measure",
+   "past the orbit of Jupiter"
+  ]
+ },
+ {
+  "id": "system",
+  "text": "Now zoom out to the whole solar system. If the distance from Earth to the Sun is one step, Neptune is thirty steps away. Sunlight takes about four hours to get there. Our farthest spacecraft, Voyager one, launched in nineteen seventy-seven, is now about one hundred and seventy steps out. A radio message to it takes almost a full day to arrive. Past Neptune lies the Kuiper Belt, a ring of icy worlds, including Pluto. Pluto is smaller than our own Moon, only about two thirds as wide. And further still, there's the Oort Cloud, a vast shell of icy bodies that may stretch a good part of the way to the nearest star. Nobody has ever seen it directly. We know it's there from the comets it sends our way.",
+  "cues": [
+   "whole solar system",
+   "one step",
+   "Neptune is thirty",
+   "four hours",
+   "Voyager one",
+   "one hundred and seventy",
+   "almost a full day",
+   "Kuiper Belt",
+   "Pluto is smaller",
+   "Oort Cloud",
+   "comets"
+  ]
+ },
+ {
+  "id": "model",
+  "text": "Those numbers get hard to picture, so let's build a model. Shrink the Sun down to a beach ball, about seventy centimeters wide. Earth becomes a pea, seventy-five meters away. Jupiter is a tennis ball, almost four hundred meters out. And Neptune is a grape, more than two kilometers away. Everything in between is empty. That's our solar system: a few tiny things, spread across a lot of nothing.",
+  "cues": [
+   "build a model",
+   "beach ball",
+   "Earth becomes a pea",
+   "tennis ball",
+   "Neptune is a grape",
+   "lot of nothing"
+  ]
+ },
+ {
+  "id": "proxima",
+  "text": "The nearest star, Proxima Centauri, is four point two light-years away. That's about two hundred and sixty-eight thousand of those Earth to Sun steps. In our beach ball model, Proxima would be about twenty thousand kilometers away, halfway around the real Earth. And Voyager, moving at seventeen kilometers every second, would need more than seventy thousand years to get there. Between the stars, space is almost entirely empty.",
+  "cues": [
+   "Proxima Centauri",
+   "two hundred and sixty-eight",
+   "beach ball model",
+   "seventeen kilometers",
+   "seventy thousand years",
+   "almost entirely empty"
+  ]
+ },
+ {
+  "id": "galaxy",
+  "text": "Our Sun is just one of somewhere between one hundred and four hundred billion stars in the Milky Way. The galaxy is roughly one hundred thousand light-years across. Light, the fastest thing there is, needs a hundred thousand years to cross it. The Sun takes about two hundred and thirty million years to go around the galaxy just once. The last time we were in this spot, the first dinosaurs were only just showing up. At its center sits a black hole called Sagittarius A star, with about four million times the mass of the Sun. We live way out in the suburbs, about twenty-six thousand light-years from the center.",
+  "cues": [
+   "Our Sun is just one",
+   "one hundred thousand light-years",
+   "fastest thing",
+   "two hundred and thirty million",
+   "first dinosaurs",
+   "Sagittarius A star",
+   "twenty-six thousand"
+  ]
+ },
+ {
+  "id": "local",
+  "text": "And the Milky Way is not alone. Our neighbor, the Andromeda galaxy, is two and a half million light-years away. The light you can see from it tonight left before modern humans existed. Together with dozens of smaller galaxies, we're part of a small group, inside a supercluster called Laniakea, around five hundred million light-years across. Andromeda and the Milky Way are falling toward each other, and in several billion years, they may collide.",
+  "cues": [
+   "not alone",
+   "Andromeda",
+   "before modern humans",
+   "dozens of smaller",
+   "Laniakea",
+   "five hundred million",
+   "falling toward each other"
+  ]
+ },
+ {
+  "id": "universe",
+  "text": "Keep going, and galaxies gather into threads and walls, with huge empty voids between them. A cosmic web. The part of the universe we can see, the observable universe, is about ninety-three billion light-years across. It holds hundreds of billions of galaxies, maybe even two trillion. The light from the most distant galaxies we've found left them more than thirteen billion years ago. And that's only the part we can see. Beyond it, there's likely much more. When the James Webb telescope took its first deep image, it looked at a patch of sky about the size of a grain of sand held at arm's length. That tiny patch was packed with thousands of galaxies.",
+  "cues": [
+   "threads and walls",
+   "cosmic web",
+   "observable universe",
+   "ninety-three billion",
+   "hundreds of billions",
+   "only the part",
+   "much more",
+   "James Webb",
+   "thirteen billion years",
+   "grain of sand",
+   "thousands of galaxies"
+  ]
+ },
+ {
+  "id": "outro",
+  "text": "So let's zoom all the way back. From the universe, to a web of galaxies, to the Milky Way, to one ordinary star, to a small blue planet, to Pip. One point seven meters tall, and somehow able to measure all of it. Next time, we'll find out how far away everything is, and how long it would take to get there. Subscribe so you don't miss it. I'll see you there.",
+  "cues": [
+   "zoom all the way back",
+   "web of galaxies",
+   "the Milky Way,",
+   "ordinary star",
+   "small blue planet",
+   "to Pip",
+   "Next time",
+   "Subscribe so"
+  ]
+ }
+]

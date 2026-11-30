@@ -1,2 +1,4 @@
 node_modules/
 out/
+longform/*/*.wav
+remotion/public/lv*-mix.wav
