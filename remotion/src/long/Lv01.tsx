@@ -255,7 +255,7 @@ const Cta: React.FC<P> = ({t, c, a}) => {
     <AbsoluteFill>
       <Pip x={620 + fly * 1500} y={820 - fly * 700} h={380} t={t} wave={win(t, a, c[1])} point={on(t, c[1]) * (1 - on(t, c[3]))} tilt={fly * 30} />
       <SubscribeButton x={1240} y={460} p={on(t, c[1] - 0.2, 0.5)} pressed={t > c[1] + 1.4} s={1.15} />
-      <Abs x={1240} y={640} o={on(t, c[2])}><Txt s={46}>New long video every week</Txt><Txt s={46} c={GOLD}>New Shorts every day</Txt></Abs>
+      <Abs x={1240} y={640} o={on(t, c[2])}><Txt s={46}>New long video every two weeks</Txt><Txt s={46} c={GOLD}>New Shorts every day</Txt></Abs>
     </AbsoluteFill>
   );
 };
