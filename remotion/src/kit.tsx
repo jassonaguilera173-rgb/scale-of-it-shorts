@@ -60,11 +60,18 @@ const Prompter: React.FC<{lines: Line[]}> = ({lines}) => {
 
 const EndCard: React.FC<{at: number}> = ({at}) => {
   const p = usePop(at);
+  const btn = usePop(at + 0.5);
+  const t = useT();
+  const press = t > at + 1.3 ? 1 : 0; // button turns "Subscribed"
   return (
     <Center style={{opacity: Math.min(p, 1), background: '#07080f'}}>
-      <div style={{width: 160, height: 160, borderRadius: 80, background: SUN, boxShadow: '0 0 90px 30px rgba(255,190,40,0.45)'}} />
-      <div style={{fontSize: 96, fontWeight: 800, marginTop: 80, color: 'white'}}>The Scale of It</div>
-      <div style={{fontSize: 52, color: GOLD, marginTop: 20}}>The universe, to scale.</div>
+      <div style={{width: 150, height: 150, borderRadius: 75, background: SUN, boxShadow: '0 0 90px 30px rgba(255,190,40,0.45)'}} />
+      <div style={{fontSize: 92, fontWeight: 800, marginTop: 70, color: 'white'}}>The Scale of It</div>
+      <div style={{fontSize: 50, color: GOLD, marginTop: 16}}>New Shorts every day</div>
+      <div style={{marginTop: 70, transform: `scale(${Math.min(btn, 1.05)})`, padding: '30px 80px', borderRadius: 60, fontSize: 64, fontWeight: 800, letterSpacing: 2, color: press ? '#cfcfcf' : 'white', background: press ? '#3a3a3a' : '#ff0033', boxShadow: press ? 'none' : '0 0 50px 8px rgba(255,0,51,0.45)'}}>
+        {press ? 'SUBSCRIBED ✓' : 'SUBSCRIBE'}
+      </div>
+      <div style={{fontSize: 44, color: DIM, marginTop: 40}}>for more of the universe, to scale</div>
     </Center>
   );
 };

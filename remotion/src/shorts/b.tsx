@@ -40,7 +40,7 @@ const DayScene = () => {
 };
 export const day: ShortDef = {
   id: 'EarthDay', title: "If Earth's history were one day, when do humans show up?", seconds: 21, source: 'Earth age 4.54 billion years (USGS); rounded',
-  lines: [[0, "Squeeze Earth's whole history into one day."], [2.4, 'At midnight, Earth forms.'], [4.2, 'Life appears around 4:30 in the morning.'], [7.2, 'Dinosaurs arrive at 10:45 at night,'], [9.6, "and they're gone by 11:39."], [12.4, 'Humans? Six seconds before midnight.'], [15.0, 'All of written history fits in the last tenth of a second.'], [17.8, 'Follow for the universe, to scale.']],
+  lines: [[0, "Squeeze Earth's whole history into one day."], [2.4, 'At midnight, Earth forms.'], [4.2, 'Life appears around 4:30 in the morning.'], [7.2, 'Dinosaurs arrive at 10:45 at night,'], [9.6, "and they're gone by 11:39."], [12.4, 'Humans? Six seconds before midnight.'], [15.0, 'All of written history fits in the last tenth of a second.'], [17.8, 'Subscribe for more of the universe, to scale.']],
   Scene: DayScene,
 };
 
@@ -71,7 +71,7 @@ const TrillionScene = () => {
 };
 export const trillion: ShortDef = {
   id: 'Trillion', title: 'How big is a trillion seconds?', seconds: 19, source: 'arithmetic (1 trillion s ≈ 31,700 years)',
-  lines: [[0, 'A million seconds ago was mid-November.'], [3.6, 'A billion seconds ago was 1995.'], [7.2, 'A trillion seconds ago? Around 29,700 BC,'], [11.6, 'before farming, cities or writing existed.'], [13.8, 'Same zeros. Completely different universe.'], [15.8, 'Follow for the universe, to scale.']],
+  lines: [[0, 'A million seconds ago was mid-November.'], [3.6, 'A billion seconds ago was 1995.'], [7.2, 'A trillion seconds ago? Around 29,700 BC,'], [11.6, 'before farming, cities or writing existed.'], [13.8, 'Same zeros. Completely different universe.'], [15.8, 'Subscribe for more of the universe, to scale.']],
   Scene: TrillionScene,
 };
 
@@ -99,7 +99,7 @@ const JupiterScene = () => {
 };
 export const jupiter: ShortDef = {
   id: 'Jupiter', title: 'How many Earths fit inside Jupiter?', seconds: 20, source: 'NASA Jupiter facts',
-  lines: [[0, 'How many Earths fit inside Jupiter?'], [2.4, 'Line them up across its face, and you need eleven.'], [5.2, 'Fill it up, and about thirteen hundred fit inside.'], [9.0, 'Even its Great Red Spot, a storm, is wider than our whole planet.'], [13.2, 'And the Sun is a thousand times bigger again.'], [16.6, 'Follow for the universe, to scale.']],
+  lines: [[0, 'How many Earths fit inside Jupiter?'], [2.4, 'Line them up across its face, and you need eleven.'], [5.2, 'Fill it up, and about thirteen hundred fit inside.'], [9.0, 'Even its Great Red Spot, a storm, is wider than our whole planet.'], [13.2, 'And the Sun is a thousand times bigger again.'], [16.6, 'Subscribe for more of the universe, to scale.']],
   Scene: JupiterScene,
 };
 
@@ -134,7 +134,7 @@ const GapScene = () => {
 };
 export const gap: ShortDef = {
   id: 'MoonGap', title: 'Can all the planets fit between Earth and the Moon?', seconds: 18, source: 'NASA planet diameters; Moon 384,400 km average, ~405,500 km farthest',
-  lines: [[0, "You've heard every planet fits between Earth and the Moon."], [2.6, "Let's line them up."], [5.2, 'At the average distance, they come up 3,500 kilometers short.'], [9.0, 'But when the Moon swings to its farthest point,'], [11.0, 'they all fit, with room to spare.'], [14.4, 'Follow for the universe, to scale.']],
+  lines: [[0, "You've heard every planet fits between Earth and the Moon."], [2.6, "Let's line them up."], [5.2, 'At the average distance, they come up 3,500 kilometers short.'], [9.0, 'But when the Moon swings to its farthest point,'], [11.0, 'they all fit, with room to spare.'], [14.4, 'Subscribe for more of the universe, to scale.']],
   Scene: GapScene,
 };
 
@@ -168,7 +168,7 @@ const DriveScene = () => {
 };
 export const drive: ShortDef = {
   id: 'Drive', title: 'How long would it take to drive to the Moon?', seconds: 17.5, source: 'NASA distances; arithmetic',
-  lines: [[0, 'How long would it take to drive to the Moon?'], [2.4, 'At highway speed, nonstop, no bathroom breaks,'], [5.0, 'about five months.'], [9.0, 'Want to keep going to the Sun?'], [11.0, "That's about 170 years."], [14.0, 'Follow for the universe, to scale.']],
+  lines: [[0, 'How long would it take to drive to the Moon?'], [2.4, 'At highway speed, nonstop, no bathroom breaks,'], [5.0, 'about five months.'], [9.0, 'Want to keep going to the Sun?'], [11.0, "That's about 170 years."], [14.0, 'Subscribe for more of the universe, to scale.']],
   Scene: DriveScene,
 };
 
@@ -199,7 +199,7 @@ const StarScene = () => {
 };
 export const star: ShortDef = {
   id: 'BigStar', title: 'How big is the biggest star we know?', seconds: 18, source: 'published estimates (~2,150 solar radii; uncertain)',
-  lines: [[0, 'Put the biggest known star where our Sun is.'], [3.0, "It's called Stephenson 2-18, estimated at over two thousand times the Sun's width."], [8.4, "Its surface would reach past Saturn's orbit."], [11.2, 'Our Sun next to it is a speck of dust.'], [14.4, 'Follow for the universe, to scale.']],
+  lines: [[0, 'Put the biggest known star where our Sun is.'], [3.0, "It's called Stephenson 2-18, estimated at over two thousand times the Sun's width."], [8.4, "Its surface would reach past Saturn's orbit."], [11.2, 'Our Sun next to it is a speck of dust.'], [14.4, 'Subscribe for more of the universe, to scale.']],
   Scene: StarScene,
 };
 
@@ -225,7 +225,7 @@ const GalaxyScene = () => {
 };
 export const galaxy: ShortDef = {
   id: 'MilkyWay', title: 'How big is the Milky Way, really?', seconds: 17, source: 'Milky Way ~100,000 light-years (NASA); Neptune orbit ~60 AU',
-  lines: [[0, 'Shrink our whole solar system down to the size of a coin.'], [3.2, 'Now zoom out.'], [6.0, 'The Milky Way would stretch from New York to Denver.'], [9.4, "And that's just one galaxy. There are hundreds of billions more."], [13.4, 'Follow for the universe, to scale.']],
+  lines: [[0, 'Shrink our whole solar system down to the size of a coin.'], [3.2, 'Now zoom out.'], [6.0, 'The Milky Way would stretch from New York to Denver.'], [9.4, "And that's just one galaxy. There are hundreds of billions more."], [13.4, 'Subscribe for more of the universe, to scale.']],
   Scene: GalaxyScene,
 };
 
@@ -259,7 +259,7 @@ const DayLenScene = () => {
 };
 export const daylen: ShortDef = {
   id: 'DayLength', title: 'How long is a day on each planet?', seconds: 17.5, source: 'NASA Planetary Fact Sheet (rotation periods)',
-  lines: [[0, 'Earth spins once every 24 hours.'], [2.6, 'Venus takes 243 Earth days.'], [5.4, 'But it orbits the Sun in just 225. So a day there is longer than a year.'], [8.6, 'Jupiter is the opposite: about ten hours.'], [10.6, 'Mars is our closest match.'], [14.0, 'Follow for the universe, to scale.']],
+  lines: [[0, 'Earth spins once every 24 hours.'], [2.6, 'Venus takes 243 Earth days.'], [5.4, 'But it orbits the Sun in just 225. So a day there is longer than a year.'], [8.6, 'Jupiter is the opposite: about ten hours.'], [10.6, 'Mars is our closest match.'], [14.0, 'Subscribe for more of the universe, to scale.']],
   Scene: DayLenScene,
 };
 
@@ -288,6 +288,6 @@ const HeatScene = () => {
 };
 export const heat: ShortDef = {
   id: 'SunHeat', title: 'How hot is the Sun?', seconds: 18, source: 'NASA Sun facts',
-  lines: [[0, "The Sun's surface is about 5,500 degrees."], [3.0, 'Its core? 15 million.'], [6.4, 'But here is the weird part. Its outer atmosphere is over a million degrees,'], [10.4, 'far hotter than the surface beneath it. Scientists are still working out why.'], [14.6, 'Follow for the universe, to scale.']],
+  lines: [[0, "The Sun's surface is about 5,500 degrees."], [3.0, 'Its core? 15 million.'], [6.4, 'But here is the weird part. Its outer atmosphere is over a million degrees,'], [10.4, 'far hotter than the surface beneath it. Scientists are still working out why.'], [14.6, 'Subscribe for more of the universe, to scale.']],
   Scene: HeatScene,
 };

@@ -57,7 +57,7 @@ const SpeedScene = () => {
 };
 export const speed: ShortDef = {
   id: 'Speed', title: 'How fast are you moving right now?', seconds: 27, source: 'NASA',
-  lines: [[0, "You're sitting still."], [1.6, "You're also moving faster than a bullet."], [4.2, 'Earth spins you at about 1,600 kilometers an hour.'], [8.0, 'It carries you around the Sun at 107,000 kilometers an hour.'], [12.4, 'And the solar system races around the galaxy at 720,000.'], [16.8, 'One lap takes 230 million years.'], [19.6, 'Last time we were here, the first dinosaurs were just showing up.'], [23.8, 'Follow for the universe, to scale.']],
+  lines: [[0, "You're sitting still."], [1.6, "You're also moving faster than a bullet."], [4.2, 'Earth spins you at about 1,600 kilometers an hour.'], [8.0, 'It carries you around the Sun at 107,000 kilometers an hour.'], [12.4, 'And the solar system races around the galaxy at 720,000.'], [16.8, 'One lap takes 230 million years.'], [19.6, 'Last time we were here, the first dinosaurs were just showing up.'], [23.8, 'Subscribe for more of the universe, to scale.']],
   Scene: SpeedScene,
 };
 
@@ -93,7 +93,7 @@ const PlutoScene = () => {
 };
 export const pluto: ShortDef = {
   id: 'Pluto', title: 'Is Pluto bigger than Russia?', seconds: 22, source: 'NASA (Pluto radius 1,188 km); Russia 17.1 million km²',
-  lines: [[0, 'Russia is wider than Pluto.'], [2.6, 'But Pluto is bigger.'], [4.6, 'Russia stretches about 9,000 kilometers. Pluto is only 2,400 across.'], [9.6, "But spread Pluto's surface flat,"], [11.6, 'and you get 17.7 million square kilometers.'], [14.0, 'Russia? 17.1 million.'], [16.0, 'Pluto wins, barely.'], [18.4, 'Follow for the universe, to scale.']],
+  lines: [[0, 'Russia is wider than Pluto.'], [2.6, 'But Pluto is bigger.'], [4.6, 'Russia stretches about 9,000 kilometers. Pluto is only 2,400 across.'], [9.6, "But spread Pluto's surface flat,"], [11.6, 'and you get 17.7 million square kilometers.'], [14.0, 'Russia? 17.1 million.'], [16.0, 'Pluto wins, barely.'], [18.4, 'Subscribe for more of the universe, to scale.']],
   Scene: PlutoScene,
 };
 
@@ -126,7 +126,7 @@ const SunScene = () => {
 };
 export const sun: ShortDef = {
   id: 'Sun', title: 'How many Earths fit inside the Sun?', seconds: 22.5, source: 'NASA Sun facts; "thousand-yard" scale model',
-  lines: [[0, 'If Earth were a peppercorn,'], [2.4, 'the Sun would be a bowling ball.'], [5.0, 'A hundred and nine Earths fit across its face.'], [9.5, 'And about 1.3 million would fit inside it.'], [13.2, 'On that scale, the bowling ball sits 25 meters away.'], [16.4, "That's the gap sunlight crosses in eight minutes."], [19.2, 'Follow for the universe, to scale.']],
+  lines: [[0, 'If Earth were a peppercorn,'], [2.4, 'the Sun would be a bowling ball.'], [5.0, 'A hundred and nine Earths fit across its face.'], [9.5, 'And about 1.3 million would fit inside it.'], [13.2, 'On that scale, the bowling ball sits 25 meters away.'], [16.4, "That's the gap sunlight crosses in eight minutes."], [19.2, 'Subscribe for more of the universe, to scale.']],
   Scene: SunScene,
 };
 
@@ -155,6 +155,6 @@ const EverestScene = () => {
 };
 export const everest: ShortDef = {
   id: 'Everest', title: 'What if you dropped Everest into the deepest ocean?', seconds: 20, source: 'NOAA Ocean Exploration; Everest 8,849 m',
-  lines: [[0, 'Drop Mount Everest into the deepest ocean,'], [2.6, 'the Challenger Deep, nearly eleven kilometers down.'], [5.6, 'Watch it sink.'], [9.2, 'Its peak would still be two kilometers under water.'], [13.0, 'And the pressure down there is over a thousand times what you feel right now.'], [16.6, 'Follow for the universe, to scale.']],
+  lines: [[0, 'Drop Mount Everest into the deepest ocean,'], [2.6, 'the Challenger Deep, nearly eleven kilometers down.'], [5.6, 'Watch it sink.'], [9.2, 'Its peak would still be two kilometers under water.'], [13.0, 'And the pressure down there is over a thousand times what you feel right now.'], [16.6, 'Subscribe for more of the universe, to scale.']],
   Scene: EverestScene,
 };
