@@ -1,8 +1,20 @@
 import {AbsoluteFill, Audio, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 
-// Synced to the narration ("Light from the sun", take 1). Times in seconds.
-const T = {raceStart: 6.4, mercury: 7.0, earth: 9.9, jupiter: 15.8, neptune: 19.4, outro: 21.8, star: 24.4, end: 28.3};
-export const LIGHT_VO_SECONDS = 34;
+// Visual timeline in seconds. The narrator reads along with the teleprompter version.
+const T = {raceStart: 5.2, mercury: 6.2, earth: 8.0, jupiter: 13.0, neptune: 16.0, outro: 18.0, star: 20.6, end: 23.2};
+export const LIGHT_SECONDS = 26.5;
+export const LINES: [number, string][] = [
+  [0.0, 'Sunlight takes eight minutes to reach you.'],
+  [2.6, "Here's how long it takes to reach everything else."],
+  [5.4, 'Mercury, three minutes.'],
+  [7.6, 'Earth, eight.'],
+  [9.4, 'So the Sun you see is always eight minutes old.'],
+  [12.6, 'Jupiter waits forty-three minutes.'],
+  [15.6, 'Neptune, over four hours.'],
+  [18.4, 'And the nearest star after the Sun?'],
+  [20.6, 'Four point two years.'],
+  [23.2, 'Follow for the universe, to scale.'],
+];
 
 // Average Sun-planet distance in AU (NASA Planetary Fact Sheet). Light takes 499 s per AU.
 const PLANETS = [
@@ -26,7 +38,7 @@ const ROW = 135;
 const FONT = 'Inter, Helvetica, Arial, sans-serif';
 const fmt = (m: number) => (m < 60 ? `${m.toFixed(1)} min` : `${Math.floor(m / 60)} h ${Math.round(m - Math.floor(m / 60) * 60)} min`);
 
-export const LightRaceVO = () => {
+export const LightRaceVO = ({prompter = false, audio}: {prompter?: boolean; audio?: string}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = frame / fps;
@@ -44,7 +56,7 @@ export const LightRaceVO = () => {
 
   return (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 0%, #1b1f3a 0%, #07080f 70%)', fontFamily: FONT, color: 'white'}}>
-      <Audio src={staticFile('light-mix.wav')} />
+      {audio ? <Audio src={staticFile(audio)} /> : null}
 
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', opacity: hook, padding: 90, textAlign: 'center'}}>
         <div style={{fontSize: 92, fontWeight: 800, lineHeight: 1.1}}>
@@ -94,6 +106,18 @@ export const LightRaceVO = () => {
         <div style={{fontSize: 96, fontWeight: 800, marginTop: 80}}>The Scale of It</div>
         <div style={{fontSize: 52, color: '#ffd84d', marginTop: 20}}>The universe, to scale.</div>
       </AbsoluteFill>
+      {prompter ? (() => {
+        const cur = LINES.reduce((acc, l, i) => (s >= l[0] ? i : acc), 0);
+        const next = LINES[cur + 1];
+        const lead = next ? Math.max(0, Math.min(1, (s - (next[0] - 0.6)) / 0.6)) : 0;
+        return (
+          <div style={{position: 'absolute', left: 0, right: 0, top: 1560, height: 360, background: 'rgba(0,0,0,0.82)', borderTop: '4px solid #ff4d4d', padding: '28px 60px', boxSizing: 'border-box', textAlign: 'center'}}>
+            <div style={{fontSize: 30, color: '#ff4d4d', letterSpacing: 3, fontWeight: 700}}>READ ALONG · NOT IN FINAL VIDEO</div>
+            <div style={{fontSize: 58, fontWeight: 800, color: 'white', marginTop: 18, lineHeight: 1.15}}>{LINES[cur][1]}</div>
+            {next ? <div style={{fontSize: 40, color: '#9aa0c8', marginTop: 18}}>next: {next[1]}<div style={{height: 8, marginTop: 10, background: '#333', borderRadius: 4}}><div style={{height: 8, width: `${lead * 100}%`, background: '#ffd84d', borderRadius: 4}} /></div></div> : null}
+          </div>
+        );
+      })() : null}
     </AbsoluteFill>
   );
 };
