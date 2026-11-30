@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, interpolate, spring, staticFile, useCurrentFrame, u
 // Visual timeline in seconds. The narrator reads along with the teleprompter version.
 const T = {raceStart: 5.2, mercury: 6.2, earth: 8.0, jupiter: 13.0, neptune: 16.0, outro: 18.0, star: 20.6, end: 23.2};
 export const LIGHT_SECONDS = 26.5;
+export const LIGHT_FINAL_SECONDS = 27.5;
 export const LINES: [number, string][] = [
   [0.0, 'Sunlight takes eight minutes to reach you.'],
   [2.6, "Here's how long it takes to reach everything else."],
