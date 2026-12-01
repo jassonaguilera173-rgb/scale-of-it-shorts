@@ -149,7 +149,7 @@ const EverestScene = () => {
       <div style={{position: 'absolute', left: 640, top: peak + 120, fontSize: 36, color: 'white', fontWeight: 700}}>Everest · 8,849 m</div>
       <div style={{position: 'absolute', left: 60, top: sea, height: (peak - sea), width: 6, background: GOLD, opacity: ramp(t, 9.2, 9.6)}} />
       <div style={{position: 'absolute', left: 90, top: sea + (peak - sea) / 2 - 30, fontSize: 44, fontWeight: 800, color: GOLD, opacity: ramp(t, 9.2, 9.6)}}>still ~2 km under water</div>
-      <div style={{position: 'absolute', top: 1480 - 140, width: '100%', textAlign: 'center', opacity: ramp(t, 13.0, 13.4)}}><Label size={50}>Pressure: over <span style={{color: GOLD}}>1,000×</span> the surface</Label></div>
+      <div style={{position: 'absolute', top: 240, width: '100%', textAlign: 'center', opacity: ramp(t, 13.0, 13.4)}}><Label size={50}>Pressure: over <span style={{color: GOLD}}>1,000×</span> the surface</Label></div>
     </AbsoluteFill>
   );
 };
