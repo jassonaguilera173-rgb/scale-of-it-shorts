@@ -131,25 +131,29 @@ export const sun: ShortDef = {
 };
 
 // ---------- 05 Everest in the trench ----------
+// Layout budget (1080×1920): title 90–240, Everest standing on sea level fits under the title,
+// trench floor ends above the source line (1490) and the record-along prompter (1560).
 const EverestScene = () => {
   const t = useT();
-  const PX = 0.088; // px per meter
-  const sea = 380;
+  const PX = 0.057; // px per meter
+  const sea = 274 + 8849 * PX; // ≈ 778: room for the whole mountain above the water before it drops
+  const floor = sea + 10935 * PX; // ≈ 1401
+  const HALF = 8849 * PX * 0.386; // mountain half-width, same slope as before
   const sink = ramp(t, 5.6, 9.0); // Everest drops from standing on sea level to the trench floor
   const base = sea + interpolate(sink, [0, 1], [0, 10935]) * PX;
   const peak = base - 8849 * PX;
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', top: 120, width: '100%', textAlign: 'center'}}><Label size={60}>Drop Everest into the deepest ocean</Label></div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: sea, height: 10935 * PX, background: 'linear-gradient(#1d4f8c, #06142b)'}} />
-      <div style={{position: 'absolute', left: 300, right: 300, top: sea + 10935 * PX - 10, height: 14, background: '#3b2d1f'}} />
-      <div style={{position: 'absolute', right: 40, top: sea - 46, fontSize: 32, color: DIM}}>sea level</div>
-      <div style={{position: 'absolute', left: 40, top: sea + 10935 * PX + 20, fontSize: 36, color: GOLD, opacity: ramp(t, 2.6, 3.0)}}>Challenger Deep · 10,935 m</div>
-      <div style={{position: 'absolute', left: 540 - 300, top: peak, width: 0, height: 0, borderLeft: '300px solid transparent', borderRight: '300px solid transparent', borderBottom: `${8849 * PX}px solid #8a8f9e`}} />
-      <div style={{position: 'absolute', left: 640, top: peak + 120, fontSize: 36, color: 'white', fontWeight: 700}}>Everest · 8,849 m</div>
-      <div style={{position: 'absolute', left: 60, top: sea, height: (peak - sea), width: 6, background: GOLD, opacity: ramp(t, 9.2, 9.6)}} />
-      <div style={{position: 'absolute', left: 90, top: sea + (peak - sea) / 2 - 30, fontSize: 44, fontWeight: 800, color: GOLD, opacity: ramp(t, 9.2, 9.6)}}>still ~2 km under water</div>
-      <div style={{position: 'absolute', top: 1480 - 140, width: '100%', textAlign: 'center', opacity: ramp(t, 13.0, 13.4)}}><Label size={50}>Pressure: over <span style={{color: GOLD}}>1,000×</span> the surface</Label></div>
+      <div style={{position: 'absolute', top: 90, left: 90, right: 90, textAlign: 'center'}}><Label size={62}>Drop Everest into the deepest ocean</Label></div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: sea, height: floor - sea, background: 'linear-gradient(#1d4f8c, #06142b)'}} />
+      <div style={{position: 'absolute', left: 540 - HALF - 50, width: 2 * HALF + 100, top: floor - 10, height: 14, background: '#3b2d1f'}} />
+      <div style={{position: 'absolute', left: 40, top: sea - 46, fontSize: 32, color: DIM}}>sea level</div>
+      <div style={{position: 'absolute', left: 40, top: floor + 18, fontSize: 36, color: GOLD, opacity: ramp(t, 2.6, 3.0)}}>Challenger Deep · 10,935 m</div>
+      <div style={{position: 'absolute', left: 540 - HALF, top: peak, width: 0, height: 0, borderLeft: `${HALF}px solid transparent`, borderRight: `${HALF}px solid transparent`, borderBottom: `${8849 * PX}px solid #8a8f9e`}} />
+      <div style={{position: 'absolute', left: 540 + 140 * 0.386 + 40, top: peak + 110, fontSize: 36, color: 'white', fontWeight: 700}}>Everest · 8,849 m</div>
+      <div style={{position: 'absolute', left: 60, top: sea, height: Math.max(0, peak - sea), width: 6, background: GOLD, opacity: ramp(t, 9.2, 9.6)}} />
+      <div style={{position: 'absolute', left: 90, top: sea + (peak - sea) / 2 - 27, fontSize: 44, fontWeight: 800, color: GOLD, opacity: ramp(t, 9.2, 9.6)}}>still ~2 km under water</div>
+      <div style={{position: 'absolute', top: 440, left: 60, right: 60, textAlign: 'center', opacity: ramp(t, 13.0, 13.4)}}><Label size={56}>Pressure: over <span style={{color: GOLD}}>1,000×</span> the surface</Label></div>
     </AbsoluteFill>
   );
 };
