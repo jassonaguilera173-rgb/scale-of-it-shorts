@@ -5,9 +5,10 @@ import {LightRaceRecord} from './Countdown';
 import {RecordAlong, Shell, ShortDef} from './kit';
 import {speed, pluto, sun, everest} from './shorts/a';
 import {day, trillion, jupiter, gap, drive, star, galaxy, daylen, heat} from './shorts/b';
+import {inch1} from './inch/ep1';
 import {Combo, COMBOS, SINGLES, comboFrames} from './social/Combo';
 
-export const SHORTS: ShortDef[] = [speed, pluto, sun, everest, day, trillion, jupiter, gap, drive, star, galaxy, daylen, heat];
+export const SHORTS: ShortDef[] = [speed, pluto, sun, everest, day, trillion, jupiter, gap, drive, star, galaxy, daylen, heat, inch1];
 
 export const RemotionRoot = () => (
   <>
