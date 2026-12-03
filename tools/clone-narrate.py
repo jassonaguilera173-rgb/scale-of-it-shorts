@@ -53,3 +53,4 @@ filt.append("".join(f"[s{k}]" for k in range(n)) + f"amix=inputs={n}:normalize=0
 subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw, "-filter_complex", ";".join(filt),
                 "-map", "[o]", "-ar", "48000", "-ac", "1", os.path.join(out_dir, "placed.wav")], check=True)
 print(f"{len(body['text'])} characters used; tempo {f}; last line ends at {t_end:.2f}s of {total}s")
+print("line starts:", " ".join(f"{p:.2f}" for _, _, p in out))

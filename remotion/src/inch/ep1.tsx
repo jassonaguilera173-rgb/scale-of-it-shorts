@@ -111,7 +111,7 @@ const Ep1Scene = () => {
             ))}
           </div>
         ) : null}
-        <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', opacity: ramp(t, 22.4, 22.8)}}>
+        <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', opacity: ramp(t, 23.0, 23.4)}}>
           <Label size={58} color={GOLD}>Next: Inch vs the Sun</Label>
         </div>
       </div>
@@ -120,7 +120,7 @@ const Ep1Scene = () => {
 };
 
 export const inch1: ShortDef = {
-  id: 'Inch1', title: 'How long would it take to walk around the Earth?', seconds: 27,
+  id: 'Inch1', title: 'How long would it take to walk around the Earth?', seconds: 28.5, endAt: 25.4,
   source: 'NASA Earth fact sheet (equator 40,075 km); ISS orbit about 92 min',
   lines: [
     [0, 'This is Inch. Inch measures things.'],

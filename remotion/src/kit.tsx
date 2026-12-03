@@ -7,12 +7,15 @@ export const DIM = '#9aa0c8';
 export const BG = 'radial-gradient(circle at 50% 0%, #1b1f3a 0%, #07080f 70%)';
 
 export type Line = [number, string];
-export type ShortDef = {id: string; title: string; seconds: number; lines: Line[]; source: string; Scene: React.FC};
+export type ShortDef = {id: string; title: string; seconds: number; lines: Line[]; source: string; Scene: React.FC; endAt?: number /* end card start; default = last line */; voiceAt?: number[] /* when each line is actually spoken; the scene is time-warped to match */};
+
+const Warp = React.createContext<((t: number) => number) | null>(null);
 
 export const useT = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  return frame / fps;
+  const warp = React.useContext(Warp);
+  return warp ? warp(frame / fps) : frame / fps;
 };
 /** 0 → 1 between seconds a and b, clamped and eased. */
 export const ramp = (t: number, a: number, b: number) =>
@@ -79,12 +82,16 @@ const EndCard: React.FC<{at: number}> = ({at}) => {
 /** Wraps a scene: background, source line, end card (last line; noEnd drops it), optional prompter and narration. */
 export const Shell: React.FC<{def: ShortDef; prompter?: boolean; audio?: string; noEnd?: boolean}> = ({def, prompter, audio, noEnd}) => {
   const t = useT();
-  const endAt = def.lines[def.lines.length - 1][0];
+  const endAt = def.endAt ?? def.lines[def.lines.length - 1][0];
   const {Scene} = def;
   return (
     <AbsoluteFill style={{background: BG, fontFamily: FONT, color: 'white'}}>
       {audio ? <Audio src={staticFile(audio)} /> : null}
-      <Scene />
+      {def.voiceAt ? (
+        <Warp.Provider value={(x) => interpolate(x, def.voiceAt!, def.lines.map((l) => l[0]), {extrapolateLeft: 'clamp', extrapolateRight: 'extend'})}>
+          <Scene />
+        </Warp.Provider>
+      ) : <Scene />}
       <div style={{position: 'absolute', top: 1490, width: '100%', textAlign: 'center', fontSize: 28, color: '#6f7499', opacity: noEnd ? 1 : 1 - ramp(t, endAt - 0.3, endAt)}}>Source: {def.source}</div>
       {!noEnd && t >= endAt - 0.1 ? <EndCard at={endAt} /> : null}
       {prompter ? <Prompter lines={def.lines} /> : null}
