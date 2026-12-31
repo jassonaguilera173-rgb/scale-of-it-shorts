@@ -8,6 +8,9 @@ Writes out_dir/raw.mp3, align.json and placed.wav. Then run:
 """
 import base64, json, os, subprocess, sys, urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+import voice_budget
+
 VOICE_ID = "lb4GzrN28egI2Qhzawch"  # "Scale of It narrator" (Instant Voice Clone)
 SETTINGS = {"stability": 0.4, "similarity_boost": 0.85, "style": 0.3, "use_speaker_boost": True, "speed": 1.1}  # the clone reads slower than the live takes
 
@@ -22,7 +25,9 @@ raw, align_path = os.path.join(out_dir, "raw.mp3"), os.path.join(out_dir, "align
 if os.path.exists(raw) and os.path.exists(align_path):  # reuse earlier generation, no credits
     a = json.load(open(align_path)); body["text"] = ""
 else:
-    r = json.load(urllib.request.urlopen(req))
+    voice_budget.require(len(body["text"]))
+    resp = urllib.request.urlopen(req); r = json.load(resp)
+    voice_budget.log(int(resp.headers.get("character-cost") or len(body["text"])), os.path.abspath(out_dir))
     open(raw, "wb").write(base64.b64decode(r["audio_base64"]))
     a = r["alignment"]; json.dump(a, open(align_path, "w"))
 text = "".join(a["characters"]); st, en = a["character_start_times_seconds"], a["character_end_times_seconds"]

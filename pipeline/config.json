@@ -34,5 +34,10 @@
     "ending_repeat_days": 30,
     "same_mechanism_per_run": 2
   },
-  "youtube_signin": "/mnt/project-files/pipeline/youtube-signin.enc"
+  "youtube_signin": "/mnt/project-files/pipeline/youtube-signin.enc",
+  "voice": {
+    "monthly_credits": 30000,
+    "keep_in_reserve": 500,
+    "log": "/mnt/project-files/pipeline/voice-usage.json"
+  }
 }

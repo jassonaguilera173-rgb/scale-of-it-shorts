@@ -6,6 +6,7 @@ Exit code 0 only when every episode passes. Only passing episodes may be schedul
 """
 import json, os, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
 from common import config, load_ledger, fingerprint, frame_match, overlap, probe
 
 REVIEW_TRUE = ["no_popular_copy_exists", "facts_checked_against_sources", "watched_frames", "own_angle"]
@@ -78,6 +79,38 @@ def premise_checks(d):
     return [f"a popular video has the same premise: '{r['title']}' ({r['views']:,} views)" for r in json.load(open(path))["copies"]]
 
 
+def plain(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower().replace("'", "")))
+
+
+def same_wording(a, b):
+    """True for the same phrase with small changes, or one phrase inside the other."""
+    a, b = plain(a), plain(b)
+    if not a or not b:
+        return False
+    short, long = sorted((a, b), key=len)
+    return (len(short.split()) >= 2 and f" {short} " in f" {long} ") or SequenceMatcher(None, a, b).ratio() >= 0.75
+
+
+def structure_checks(ep, others, c):
+    """Climax first, then a jump back and a closing line, both worded differently from recent videos."""
+    bad, script, last = [], plain(" ".join(ep.get("lines", []))), plain(" ".join(ep.get("lines", [])[-3:]))
+    since = (datetime.now(timezone.utc) - timedelta(days=c["ending_repeat_days"])).isoformat()
+    for k, what in (("cold_open", "opening climax"), ("rewind_line", "line that jumps back to the start"), ("closing_line", "closing line")):
+        line = ep.get("structure", {}).get(k, "")
+        if not plain(line) or plain(line) not in script:
+            bad.append(f"structure: {k} ({what}) is missing or not in the script")
+            continue
+        for o in others:
+            if o.get("due", "9999") >= since and same_wording(line, o.get("structure", {}).get(k, "")):
+                bad.append(f"structure: {what} repeats '{o['title']}'")
+    if script and not script.startswith(plain(ep.get("structure", {}).get("cold_open", "")) or "\0"):
+        bad.append("structure: the video must open on the climax")
+    if not ("follow" in last and "subscribe" in last):
+        bad.append("structure: the ending has no spoken follow and subscribe")
+    return bad
+
+
 def story_checks(ep, others, c):
     """Every video needs its own character, setting and ending, so the channel never looks templated."""
     bad, story = [], ep.get("story", {})
@@ -117,7 +150,7 @@ def main(dirs):
         bad, info = video_checks(path, c)
         prints = fingerprint(path)
         rest = [o for o in others if o.get("slug") != ep["slug"]]
-        bad += text_checks(ep, c) + premise_checks(d) + story_checks(ep, rest, c) + duplicate_checks(ep, prints, rest, c)
+        bad += text_checks(ep, c) + premise_checks(d) + story_checks(ep, rest, c) + structure_checks(ep, rest, c) + duplicate_checks(ep, prints, rest, c)
         kind = ep.get("story", {}).get("mechanism", "").lower()
         kinds[kind] = kinds.get(kind, 0) + 1
         if kinds[kind] > c["same_mechanism_per_run"]:
@@ -131,7 +164,7 @@ def main(dirs):
         print(("PASS " if not bad else "FAIL ") + ep["slug"], info); [print("   -", b) for b in bad]
         ok &= not bad
         if not bad:  # later episodes in the batch are compared with this one too
-            others.append({"slug": ep["slug"], "title": ep["title"], "script": " ".join(ep["lines"]), "frames": prints, "story": ep["story"]})
+            others.append({"slug": ep["slug"], "title": ep["title"], "script": " ".join(ep["lines"]), "frames": prints, "story": ep["story"], "structure": ep["structure"]})
     return 0 if ok else 1
 
 

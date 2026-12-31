@@ -18,8 +18,11 @@ It works from `config.json` and stops early when something is not ready. It neve
    if near-identical videos already did well, even when the wording differs. Each call uses one of roughly 90 to 100 searches a day that the
    whole project shares, so allow at most 20 per run. If the allowance is used up, do not script unchecked ideas.
 6. Write `out/<week>/<slug>/episode.json` (fields below). Look up every fact on the web and save the page that supports it. Cut what has no source.
-7. Narrate with `tools/clone-narrate.py`. Keep the week under 5,500 characters: the ElevenLabs plan is about 30,000 credits a month.
-   Do not buy credits or use any paid tool the person has not approved.
+   Every script opens on a short clip of the climax, jumps back to how it started, tells the story, then ends on a closing line and a
+   spoken follow and subscribe. Word the jump back and the closing line differently each time; the check compares 30 days of videos.
+7. Run `python3 voice_budget.py`, then narrate with `tools/clone-narrate.py`, which refuses to go over the budget. A script costs about
+   930 credits, so one a day is about 28,000 of the plan's 30,000 a month. Finish the wording before narrating. To fix a line, record only
+   that line and cut it in; never re-record a whole script. Do not buy credits or use any paid tool the person has not approved.
 8. Render with `render_command`, 1080x1920 with sound, to `video.mp4` in the same folder.
 9. Look at frames from every video (`ffmpeg -i video.mp4 -vf "fps=1/3,scale=216:-1,tile=8x3" -frames:v 1 sheet.png`) for
    overlapping text, broken models and pictures that do not match the words. Only then fill in `review`, honestly.
@@ -51,6 +54,11 @@ If the person says pause, set `live` to false. To pull a video, the person delet
     "setting": "where",
     "ending": "the twist, in one sentence",
     "mechanism": "the what-if itself, such as: doubles in size every night"
+  },
+  "structure": {
+    "cold_open": "the first spoken line, exactly as in lines",
+    "rewind_line": "the line that jumps back to the start, exactly as in lines",
+    "closing_line": "the last line of the story, before the follow and subscribe"
   },
   "sources": [{"url": "https://...", "supports": "the claim it backs"}],
   "review": {

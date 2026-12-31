@@ -40,7 +40,7 @@ def main(a):
     if a[0] == "add":
         ep = json.load(open(os.path.join(a[1], "episode.json"))); chk = json.load(open(os.path.join(a[1], "check.json")))
         led["videos"].append({"slug": ep["slug"], "title": ep["title"], "script": " ".join(ep["lines"]), "frames": chk["frames"],
-                              "story": ep["story"], "category": ep.get("category"), "youtube_id": a[2], "due": a[3]})
+                              "story": ep["story"], "structure": ep["structure"], "category": ep.get("category"), "youtube_id": a[2], "due": a[3]})
     elif a[0] == "sync":
         sync(cfg, led)
     elif a[0] == "seed":  # seed "title" file.mp4 [script]: attach a fingerprint to an older video
