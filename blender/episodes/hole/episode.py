@@ -1,4 +1,4 @@
-_rw = lambda s, a, b: [(s, round(a + (b - a) * j / 4 / 2) * 2) for j in range(5)]
+_rw = lambda s, a, b: [(s, round((a + (b - a) * j / 4) / 2) * 2) for j in range(5)]
 REWIND = _rw('earth', 130, 20) + _rw('city', 50, 10) + _rw('street', 122, 20) + _rw('sofa', 84, 40) + _rw('jump', 84, 68)
 T0 = 5.0 + len(REWIND) / 24                                # the main story starts here; its times below are relative to this
 SHOTS = [('hook', 5.0), ('rewind', len(REWIND) / 24, REWIND), ('garden', 3.75), ('bellcu', 4.25), ('jump', 3.7), ('sofa', 3.65), ('street', 5.2), ('can', 4.8), ('city', 2.15), ('food', 3.95), ('earth', 5.7),

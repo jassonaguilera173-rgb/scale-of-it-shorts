@@ -113,7 +113,7 @@ def s_bellcu():
     def f(t, D):
         turn = ease((t - .15) / .3) - ease((t - 1.5) / .4)                       # they look at each other, then at us
         ks[0].pose('sit', (-.25, -.62, 0), .05, 0, t, look=(.75 * turn, 0), blinks=(1.0, 3.4)); ks[1].pose('sit', (.25, -.62, 0), -.05, 0, t, look=(-.75 * turn, 0), blinks=(1.0, 2.6), seed=0)
-        e = ease((t - 1.65) / .55); cam.put(lerp((.05, -2.55, .42), (-.22, -1.72, .34), e), lerp((0, -.6, .235), (-.24, -.62, .28), e), lerp((0, -.7, .3), (-.21, -.72, .22), e), .004, t)
+        e = ease((t - 1.65) / .55); cam.put(lerp((.0, -3.55, .50), (-.22, -1.72, .34), e), lerp((0, -.6, .235), (-.24, -.62, .28), e), lerp((0, -.7, .3), (-.21, -.72, .22), e), .004, t)
         ks[0].sit['root'].rotation_euler.y = .05 * math.sin(t * 19) * math.exp(-max(0, t - 1.8) * 1.5) * (t > 1.8)
     return f
 
