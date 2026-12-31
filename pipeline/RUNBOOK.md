@@ -46,7 +46,7 @@ It works from `config.json` and stops early when something is not ready. It neve
 12. For each: `python3 youtube.py upload <dir>/upload.json`, then at once `python3 ledger.py add <dir> <video id> <time>`, so a rerun
     cannot post it twice. If an upload stops midway, look at `youtube.py scheduled` before trying again.
 13. `python3 youtube.py scheduled` again: every new video must be scheduled at its time, with no problem reported.
-14. Copy the videos to `/mnt/project-files/pipeline/posted/<slug>/`. Send the person one short message: what is scheduled and when,
+14. Copy the folder without `frames/` to `/mnt/project-files/pipeline/posted/<slug>/` and remove it from `ready/` if it came from there. Send the person one short message: what is scheduled and when,
     the best recent video, and anything dropped.
 
 If the person says pause, set `live` to false. To pull a video, the person deletes it in YouTube Studio: the sign-in can upload and view, not delete.
