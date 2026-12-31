@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The list of every video made, used for duplicate checks and learning.
 
-ledger.py add episode_dir buffer_post_id due_at   record a scheduled video
+ledger.py add episode_dir youtube_id due_at   record an uploaded video
 ledger.py sync                                    add live videos from YouTube, refresh views, print a ranking
 """
 import json, os, sys, urllib.request
@@ -40,7 +40,7 @@ def main(a):
     if a[0] == "add":
         ep = json.load(open(os.path.join(a[1], "episode.json"))); chk = json.load(open(os.path.join(a[1], "check.json")))
         led["videos"].append({"slug": ep["slug"], "title": ep["title"], "script": " ".join(ep["lines"]), "frames": chk["frames"],
-                              "story": ep["story"], "category": ep.get("category"), "buffer_post": a[2], "due": a[3]})
+                              "story": ep["story"], "category": ep.get("category"), "youtube_id": a[2], "due": a[3]})
     elif a[0] == "sync":
         sync(cfg, led)
     elif a[0] == "seed":  # seed "title" file.mp4 [script]: attach a fingerprint to an older video

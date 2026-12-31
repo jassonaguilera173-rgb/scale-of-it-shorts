@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Turn checked episodes into Buffer posts with dates.
+"""Turn checked episodes into scheduled YouTube uploads.
 
-Usage: plan.py buffer_posts.json buffer_channel_id episode_dir [...] [--private-test]
-buffer_posts.json: the channel's Buffer posts (scheduled, sending, sent in the last 2 days, error) as list_posts returns them.
-Prints one JSON object per episode: {"dir", "file", "size", "post"}; upload "file" with upload_asset,
-put the asset id where ASSET_ID stands, and pass "post" to create_post.
+Usage: plan.py scheduled.json episode_dir [...] [--private-test]
+scheduled.json: the output of youtube.py scheduled.
+Writes upload.json into each episode folder that may be posted and prints its path, title and time.
 """
 import json, os, sys
 from datetime import datetime, timedelta
@@ -12,7 +11,7 @@ from zoneinfo import ZoneInfo
 from common import config, load_ledger
 
 
-def slots(cfg, now, taken, queued, n):
+def slots(cfg, now, taken, n):
     tz, out, day = ZoneInfo(cfg["timezone"]), [], now.astimezone(ZoneInfo(cfg["timezone"])).date()
     earliest = now + timedelta(minutes=cfg["min_lead_minutes"])
     for i in range(60):
@@ -25,7 +24,7 @@ def slots(cfg, now, taken, queued, n):
             full = any(sum(w <= x < w + timedelta(hours=24) for x in near + [t]) > cfg["max_posts_per_24h"] for w in near + [t])
             if t >= earliest and not clash and not full:
                 out.append(t)
-            if len(out) >= min(n, max(0, cfg["queue_limit"] - queued)):
+            if len(out) >= n:
                 return out
     return out
 
@@ -33,13 +32,11 @@ def slots(cfg, now, taken, queued, n):
 def main(argv):
     private = "--private-test" in argv
     argv = [a for a in argv if a != "--private-test"]
-    cfg, posts, channel, dirs = config(), json.load(open(argv[0])), argv[1], argv[2:]
+    cfg, posts, dirs = config(), json.load(open(argv[0])), argv[1:]
     if not cfg["live"] and not private:
         sys.exit("config.json has live: false, so nothing may be scheduled publicly")
-    posts = [e.get("node", e) for e in (posts["edges"] if isinstance(posts, dict) else posts)]
     done = {v.get("slug") for v in load_ledger(cfg)["videos"]}
-    taken = [datetime.fromisoformat(p["dueAt"].replace("Z", "+00:00")) for p in posts if p.get("dueAt") and p.get("status") != "error"]
-    queued = sum(p.get("status") in ("scheduled", "sending") for p in posts)
+    taken = [datetime.fromisoformat(p["dueAt"].replace("Z", "+00:00")) for p in posts if p.get("dueAt") and p["status"] in ("scheduled", "public")]
     ready = []
     for d in dirs:
         ep, chk = json.load(open(os.path.join(d, "episode.json"))), json.load(open(os.path.join(d, "check.json")))
@@ -51,18 +48,20 @@ def main(argv):
         else:
             ready.append((d, ep, video))
     now = datetime.now(ZoneInfo("UTC"))
-    times = [now] * len(ready) if private else slots(cfg, now, taken, queued, len(ready))
-    if len(times) < len(ready):
-        print(f"queue has room for {len(times)} of {len(ready)}; the rest wait for the next run", file=sys.stderr)
+    times = [now] * len(ready) if private else slots(cfg, now, taken, len(ready))
     for (d, ep, video), t in zip(ready, times):
         src = "\n".join(f"- {s['url']}" for s in ep["sources"])
-        post = {"channelId": channel, "schedulingType": "automatic", "text": f"{ep['description']}\n\nSources:\n{src}",
-                "assets": [{"video": {"id": "ASSET_ID"}}],
-                "metadata": {"youtube": {"type": "short", "title": ep["title"], "categoryId": ep.get("categoryId", cfg["youtube_category_id"]),
-                                         "privacy": "private" if private else "public", "madeForKids": False, "isAiGenerated": True,
-                                         "notifySubscribers": not private}}}
-        post.update({"mode": "shareNow"} if private else {"mode": "customScheduled", "dueAt": t.isoformat(timespec="seconds")})
-        print(json.dumps({"dir": d, "file": os.path.abspath(video), "size": os.path.getsize(video), "post": post}))
+        # a scheduled video must be uploaded as private; YouTube makes it public at publishAt
+        status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+        if not private:
+            status["publishAt"] = t.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out = {"file": os.path.abspath(video), "notify": not private, "video": {
+            "snippet": {"title": ep["title"], "description": f"{ep['description']}\n\nSources:\n{src}",
+                        "categoryId": ep.get("categoryId", cfg["youtube_category_id"])}, "status": status}}
+        path = os.path.join(d, "upload.json")
+        with open(path, "w") as f:
+            json.dump(out, f, indent=1)
+        print(path, "|", ep["title"], "|", "private test" if private else t.isoformat(timespec="minutes"))
 
 
 if __name__ == "__main__":

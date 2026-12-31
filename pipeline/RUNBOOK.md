@@ -6,9 +6,8 @@ It works from `config.json` and stops early when something is not ready. It neve
 ## Before making anything
 
 1. Read `config.json`. If `live` is false, say in one line what is still missing and stop.
-2. Buffer: `get_account`, `list_channels`. The YouTube channel must be there and connected. If not, tell the person and stop.
-3. Buffer: `list_posts` for that channel with status scheduled, sending, error, and sent in the last 2 days. Save it as `posts.json`.
-   If a post failed, fix the cause first. If YouTube removed a video or gave a warning, stop and tell the person.
+2. `python3 youtube.py whoami` must name the right channel. If the sign-in has ended, tell the person to sign in again and stop.
+3. `python3 youtube.py scheduled > scheduled.json`. If a recent video has a `problem`, or YouTube removed one, stop and tell the person.
 4. `python3 ledger.py sync` refreshes views and prints the ranking.
 
 ## Make the videos
@@ -26,15 +25,14 @@ It works from `config.json` and stops early when something is not ready. It neve
 
 10. `python3 check.py out/<week>/*`. Fix a failure at its cause and render again, at most twice per video, then drop that video.
     Never loosen a limit in `config.json` to make a video pass.
-11. `python3 plan.py posts.json <channel id> out/<week>/*` prints one Buffer post per video that passed.
-12. For each: `upload_asset` with the file name and size, `curl --fail-with-body -X PUT --data-binary @file "<upload url>"`, wait for `list_assets`
-    to say ready, put the asset id in the post, `create_post`. Then at once `python3 ledger.py add <dir> <post id> <dueAt>`,
-    so a rerun cannot post it twice.
-13. `list_posts` again and confirm every post is scheduled at the right time, with the AI label on.
+11. `python3 plan.py scheduled.json out/<week>/*` writes `upload.json` for every video that passed.
+12. For each: `python3 youtube.py upload <dir>/upload.json`, then at once `python3 ledger.py add <dir> <video id> <time>`, so a rerun
+    cannot post it twice. If an upload stops midway, look at `youtube.py scheduled` before trying again.
+13. `python3 youtube.py scheduled` again: every new video must be scheduled at its time, with no problem reported.
 14. Copy the videos to `/mnt/project-files/pipeline/<week>/`. Send the person one short message: what is scheduled and when,
     last week's best video, and anything dropped.
 
-If the person says pause, set `live` to false. If they say to pull a video, delete its Buffer post.
+If the person says pause, set `live` to false. If they say to pull a video, delete it with `youtube.py delete` (it asks for the video id).
 
 ## episode.json
 

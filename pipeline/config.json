@@ -1,6 +1,6 @@
 {
   "live": false,
-  "live_note": "Set to true once the new format and look are chosen, the YouTube channel is connected in Buffer and a private test post has worked.",
+  "live_note": "Set to true once the new look has a render command and a private test upload has worked.",
   "format": "https://claude.ai/artifact/WLP36ENdzNsqRHoGZa85b6",
   "render_command": null,
   "timezone": "America/New_York",
@@ -8,7 +8,6 @@
   "post_times": [
     "19:00"
   ],
-  "queue_limit": 10,
   "max_posts_per_24h": 2,
   "min_lead_minutes": 60,
   "youtube_channel_id": "UCtidYgqKeTVoCT8nQ2I-_gg",
@@ -34,5 +33,6 @@
     "min_sources": 2,
     "ending_repeat_days": 30,
     "same_mechanism_per_run": 2
-  }
+  },
+  "youtube_signin": "/mnt/project-files/pipeline/youtube-signin.enc"
 }
