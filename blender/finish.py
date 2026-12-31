@@ -4,7 +4,7 @@ episode.py in the episode folder defines SHOTS (name, seconds), STARTS (narratio
 import sys, os, json, subprocess, importlib.util, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-ep, frames, voice, out = sys.argv[1:5]; HERE = os.path.dirname(os.path.abspath(__file__))
+ep, frames, voice, out = sys.argv[1:5]; sys.argv[:] = [x for x in sys.argv if x != '--sound'] + ['--sound'] * ('--sound' in sys.argv); HERE = os.path.dirname(os.path.abspath(__file__))
 sp = importlib.util.spec_from_file_location('episode', f'{ep}/episode.py'); E = importlib.util.module_from_spec(sp); sp.loader.exec_module(E)
 FPS, SR, W, H = 24, 48000, 1080, 1920
 files = [f'{frames}/{n}_{i:04d}.png' for n, d in E.SHOTS for i in range(round(d * FPS))]
@@ -37,12 +37,22 @@ def whoosh(d=.7): t = np.arange(int(d * SR)) / SR; x = rng.normal(0, 1, len(t));
 def boom(d=1.8): t, e = env(d, .004, .5); return np.sin(2 * np.pi * (38 * t + 9 * (1 - np.exp(-t * 14)))) * e + low(rng.normal(0, 1, len(t)), 160) * e * 4
 def pop(f=240): t, e = env(.45, .004, .11); return np.sin(2 * np.pi * (f * t + f * .05 * np.sin(2 * np.pi * 9 * t) + f * .9 * t * t)) * e
 def purr(d): t = np.arange(int(d * SR)) / SR; x = low(rng.normal(0, 1, len(t)), 60) * 8; am = np.clip(np.sin(2 * np.pi * 25 * t), 0, 1) ** 1.5; br = .55 + .45 * np.sin(2 * np.pi * .45 * t); return x * am * br * np.minimum(1, np.minimum(t, d - t) / .25)
+def bell(g=1.0):       # small collar bell: high partials that do not line up
+    t, e = env(.9, .001, .16); return g * sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((2730, 1, .30), (4120, .7, .2), (5480, .45, .14), (7350, .25, .08), (2790, .5, .26)))
+def clang(g=1.0):      # hollow metal can
+    t, e = env(1.4, .001, .3); return g * (sum(a * np.sin(2 * np.pi * f * t + a) * np.exp(-t / d) for f, a, d in ((196, 1, .35), (331, .8, .3), (523, .7, .22), (871, .5, .16), (1290, .4, .12), (2110, .25, .08))) + low(rng.normal(0, 1, len(t)), 6) * np.exp(-t / .03) * 2)
+def rattle(d):         # dry food pouring
+    x = np.zeros(int(d * SR)); m = np.arange(int(.02 * SR)) / SR
+    for i in rng.integers(0, len(x) - len(m), int(d * 230)): x[i:i + len(m)] += rng.uniform(.1, .5) * np.sin(2 * np.pi * rng.uniform(900, 2600) * m) * np.exp(-m / .004)
+    return x * np.interp(np.arange(len(x)) / SR, (0, .4, d - .5, d), (0, 1, 1, 0))
+def crickets(d): t = np.arange(int(d * SR)) / SR; return np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 31 * t), 0, 1) * (np.sin(2 * np.pi * 1.45 * t) > .1) * np.minimum(1, np.minimum(t, d - t) / .3)
 N = lambda m: 440 * 2 ** ((m - 69) / 12); ch = E.CHORDS; beat = 60 / E.BPM
 for b in range(int(total / beat) + 1):
     c = ch[(b // 4) % len(ch)]; t = b * beat; put(pluck(N(c[0] - 12)), t, .30 if b % 2 == 0 else .0)
     for q in (0, .5):
         put(pluck(N(c[1 + (b * 2 + int(q * 2)) % (len(c) - 1)] + 12), .6), t + q * beat, .13)
-KIND = dict(whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
+for a_, b_, g in getattr(E, 'QUIET', ()): mix[int(a_ * SR):int(b_ * SR)] *= g
+KIND = dict(bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
 for h in E.HITS:
     if h[1] == 'purr': put(purr(h[2]), h[0], .30); continue
     f, g = KIND[h[1]]; put(f(*h[2:]), h[0], g)
@@ -75,6 +85,10 @@ def hud(d, t):
     tw = d.textlength(night, NIGHT); d.rounded_rectangle((W / 2 - tw / 2 - 30, y, W / 2 + tw / 2 + 30, y + 62), 31, fill='#e8323c'); d.text((W / 2, y + 31), night, font=NIGHT, fill='white', anchor='mm')
     d.text((W / 2, y + 130), num, font=NUM, fill='white', anchor='mm', stroke_width=9, stroke_fill='#10131c')
     if sub: d.text((W / 2, y + 215), sub, font=SUB, fill='#ffd21f', anchor='mm', stroke_width=6, stroke_fill='#10131c')
+def tag(d, t):         # small on-screen prompt near the end
+    a_, b_, s = getattr(E, 'TAG', (9e9, 0, ''))
+    if a_ <= t < b_:
+        k = min(1, (t - a_) / .15); tw = d.textlength(s, CAP) * .62; f = font(50); y = 215 - (1 - k) * 60; d.rounded_rectangle((W / 2 - tw / 2 - 40, y, W / 2 + tw / 2 + 40, y + 88), 44, fill='#e8323c'); d.text((W / 2, y + 44), s, font=f, fill='white', anchor='mm')
 load = lambda p: np.array(Image.open(p).convert('RGB'))
 def between(p):
     """In-between frame from its two rendered neighbours, moving pixels along the optical flow both ways."""
@@ -84,10 +98,11 @@ def between(p):
     yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]].astype('f'); wp = lambda im, f: cv2.remap(im, xx - f[..., 0] * .5, yy - f[..., 1] * .5, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype('f')
     x, y = wp(A, fw), wp(B, bw); d = np.abs(x - y).max(2, keepdims=True); m = np.clip((d - 40) / 60, 0, 1)      # where the two disagree, trust the nearer earlier frame
     return np.clip(x * (.5 + .5 * m) + y * (.5 - .5 * m), 0, 255).astype('uint8')
-lim = float(sys.argv[5]) if len(sys.argv) > 5 else 1e9
+lim = float(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5][0] != '-' else 1e9
+if '--sound' in sys.argv: sys.exit(0)
 enc = subprocess.Popen(ff + ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{work}/mix.wav', '-vf', 'unsharp=5:5:0.5,noise=alls=3:allf=t', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 for i, p in enumerate(files):
     if i / FPS > lim: break
     im = Image.fromarray(load(p) if os.path.exists(p) else between(p)).resize((W, H), Image.LANCZOS)
-    d = ImageDraw.Draw(im, 'RGBA'); hud(d, i / FPS); caption(d, i / FPS); enc.stdin.write(im.tobytes())
+    d = ImageDraw.Draw(im, 'RGBA'); hud(d, i / FPS); tag(d, i / FPS); caption(d, i / FPS); enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(out, f'{total:.2f}s', 'line ends', [round(max(x[2] for x in words if x[3] == k), 2) for k in range(len(lines))], 'missing frames', sum(not os.path.exists(p) for p in files))

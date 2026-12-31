@@ -283,23 +283,8 @@ def eye(parent, loc, r=.088, iris='#8fc23a', iris2='#e2a21c'):
     lid.rotation_euler.x = LID
     return rig, lid
 
-def cat(children=30, density=1.0):
-    """Sitting kitten facing -Y. Returns dict of rigs: root, head, tail, lids, eyes."""
-    root = empty(name='cat')
-    body = blob([((0, .14, .27), (.29, .31, .27)), ((0, .02, .50), (.2, .19, .32)), ((0, -.03, .70), (.15, .14, .17)),
-                 ((.105, -.15, .25), (.065, .075, .28)), ((-.105, -.15, .25), (.065, .075, .28)),
-                 ((.105, -.22, .05), (.085, .11, .058)), ((-.105, -.22, .05), (.085, .11, .058)),
-                 ((.23, .04, .2), (.13, .22, .2)), ((-.23, .04, .2), (.13, .22, .2)),
-                 ((.27, -.14, .05), (.085, .16, .055)), ((-.27, -.14, .05), (.085, .16, .055))], .016, 10, 'body')
-    def bodycol(c):
-        n = noise.noise(Vector((c.x * 3, c.y * 3, c.z * 3))); st = math.sin((c.z * 1.0 + abs(c.x) * .55 + c.y * .5) * 34 + n * 4.5)
-        k = _mix(ORANGE, DARK, _ss(.35, .8, st) * .8)
-        chest = _ss(.15, .08, math.hypot(c.x * 1.15, (c.z - .55) * .42)) * _ss(.0, -.09, c.y)
-        sock = _ss(.15, .1, c.z)
-        return _mix(k, CREAM, max(chest, sock))
-    fur(body, int(7500 * density), .075, bodycol, lambda c: .3 + .7 * _ss(.06, .32, c.z), children)
-    body.parent = root
-    head = empty((0, -.06, .93), root, 'head')
+def head_rig(root, loc, children=30, density=1.0):
+    head = empty(loc, root, 'head')
     ears = []
     for s in (1, -1):
         bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=.125, radius2=.012, depth=.27, location=(s * .19, .02, .25), rotation=(-.12, s * .42, s * -.2))
@@ -334,17 +319,98 @@ def cat(children=30, density=1.0):
         for i in range(4):
             z = -.075 - i * .013
             tube([(s * .07, -.245, z), (s * .22, -.27, z + .03 - i * .012), (s * .40, -.2, z + .035 - i * .035)], .0016, wh, head, [1, .7, .15])
+    return head, lids, eyes
+
+def cat(children=30, density=1.0):
+    """Sitting kitten facing -Y. Returns dict of rigs: root, head, tail, lids, eyes."""
+    root = empty(name='cat')
+    body = blob([((0, .14, .27), (.29, .31, .27)), ((0, .02, .50), (.2, .19, .32)), ((0, -.03, .70), (.15, .14, .17)),
+                 ((.105, -.15, .25), (.065, .075, .28)), ((-.105, -.15, .25), (.065, .075, .28)),
+                 ((.105, -.22, .05), (.085, .11, .058)), ((-.105, -.22, .05), (.085, .11, .058)),
+                 ((.23, .04, .2), (.13, .22, .2)), ((-.23, .04, .2), (.13, .22, .2)),
+                 ((.27, -.14, .05), (.085, .16, .055)), ((-.27, -.14, .05), (.085, .16, .055))], .016, 10, 'body')
+    def bodycol(c):
+        n = noise.noise(Vector((c.x * 3, c.y * 3, c.z * 3))); st = math.sin((c.z * 1.0 + abs(c.x) * .55 + c.y * .5) * 34 + n * 4.5)
+        k = _mix(ORANGE, DARK, _ss(.35, .8, st) * .8)
+        chest = _ss(.15, .08, math.hypot(c.x * 1.15, (c.z - .55) * .42)) * _ss(.0, -.09, c.y)
+        sock = _ss(.15, .1, c.z)
+        return _mix(k, CREAM, max(chest, sock))
+    fur(body, int(7500 * density), .075, bodycol, lambda c: .3 + .7 * _ss(.06, .32, c.z), children)
+    body.parent = root
+    head, lids, eyes = head_rig(root, (0, -.06, .93), children, density)
     tr = empty((0, .36, .08), root, 'tail')
     t = to_mesh(tube([(0, 0, 0), (.24, .10, -.02), (.46, -.1, -.02), (.50, -.38, -.01), (.34, -.58, 0)], .058, None, tr, [1.1, 1, 1, .95, .7]))
     fur(t, int(1500 * density), .08, lambda c: _mix(_mix(ORANGE, DARK, _ss(.2, .6, math.sin(c.y * 40 + c.x * 14))), CREAM, _ss(-.47, -.55, c.y)), lambda c: 1, children, 3)
-    return dict(root=root, head=head, tail=tr, lids=lids, eyes=eyes)
+    return dict(root=root, head=head, tail=tr, lids=lids, eyes=eyes, legs=[])
+
+def runner(children=30, density=1.0):
+    """The same kitten on four legs, facing -Y. legs = [front L, front R, back L, back R] pivots to swing."""
+    root = empty(name='run')
+    body = blob([((0, .02, .55), (.165, .34, .145)), ((0, -.2, .56), (.165, .17, .17)), ((0, .24, .55), (.18, .18, .165)), ((0, -.33, .68), (.125, .13, .15))], .016, 10, 'rbody')
+    def col(c):
+        n = noise.noise(Vector((c.x * 3, c.y * 3, c.z * 3))); st = math.sin((c.y + abs(c.x) * .3) * 36 + n * 4)
+        return _mix(_mix(ORANGE, DARK, _ss(.35, .8, st) * .8), CREAM, _ss(.48, .41, c.z) if c.y > -.3 else _ss(.72, .6, c.z))
+    fur(body, int(5200 * density), .07, col, lambda c: .85, children, 5); body.parent = root
+    legs = []; first = None
+    for y, s in ((-.25, 1), (-.25, -1), (.27, 1), (.27, -1)):
+        p = empty((s * .105, y, .47), root, 'leg'); legs.append(p)
+        if first is None:
+            g = blob([((0, 0, -.05), (.08, .09, .13)), ((0, 0, -.24), (.055, .06, .17)), ((0, -.035, -.415), (.068, .092, .05))], .014, 8, 'leg')
+            fur(g, int(1100 * density), .05, lambda c: _mix(ORANGE, CREAM, _ss(-.26, -.32, c.z)), lambda c: .7 if c.z > -.3 else .4, children, 6); first = g
+        else: g = _copy(first)
+        g.parent = p
+    head, lids, eyes = head_rig(root, (0, -.44, .86), children, density)
+    tr = empty((0, .4, .62), root, 'tail')
+    t = to_mesh(tube([(0, 0, 0), (0, .16, .08), (0, .24, .28), (0, .2, .48), (0, .1, .58)], .055, None, tr, [1.1, 1, 1, .9, .6]))
+    fur(t, int(1400 * density), .075, lambda c: _mix(_mix(ORANGE, DARK, _ss(.2, .6, math.sin(c.z * 34))), CREAM, _ss(.46, .54, c.z)), lambda c: 1, children, 3)
+    return dict(root=root, head=head, tail=tr, lids=lids, eyes=eyes, legs=legs)
+
+def _copy(o, coll=None, linked=True):
+    n = o.copy(); (coll or bpy.context.collection).objects.link(n)
+    for c in o.children: d = _copy(c, coll); d.parent = n; d.matrix_parent_inverse = c.matrix_parent_inverse
+    return n
+
+def clone(rig, coll=None):
+    """A second kitten that shares all geometry with the first (costs almost no memory)."""
+    m = {}
+    def cp(o):
+        n = o.copy(); m[o] = n; (coll or bpy.context.collection).objects.link(n)
+        for c in o.children: d = cp(c); d.parent = n
+        return n
+    cp(rig['root']); f = lambda v: [m[x] for x in v] if isinstance(v, list) else m[v]
+    return {q: f(v) for q, v in rig.items()}
+
+def bell(rig, z=.735, y=-.015, r=.215, tilt=.25):
+    """Red collar with a gold bell."""
+    root = rig['root']; c = empty((0, y, z), root, 'collar'); c.rotation_euler.x = tilt
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.024, major_segments=64, minor_segments=16); o = _obj(mat('collar', '#d81f2f', .45, coat=.3), parent=c, smooth=True); o.scale = (1, .95, 1.5)
+    G = mat('gold', '#ffc02e', .16, 1); b = ball(.062, (0, -r - .035, -.055), G, c); ball((.064, .064, .009), (0, -r - .035, -.055), mat('gold2', '#d8901a', .2, 1), c)
+    box((.012, .07, .05), (0, -r - .062, -.1), mat('slot', '#1a0d02', .6), parent=c); ball(.016, (0, -r - .035, .008), G, c); return b
+
+class Crowd:
+    """Many copies of a kitten as instances. poses: list of rigs already moved into hidden collections."""
+    def __init__(s, rigs):
+        s.colls = []
+        for i, g in enumerate(rigs):
+            c = bpy.data.collections.new(f'pose{i}'); s.colls.append(c)
+            def mv(o):
+                for u in list(o.users_collection): u.objects.unlink(o)
+                c.objects.link(o)
+                for q in o.children: mv(q)
+            mv(g['root'])
+        s.items = []
+    def add(s, loc, yaw=0, size=.28, pose=0):
+        e = bpy.data.objects.new('k', None); e.instance_type = 'COLLECTION'; e.instance_collection = s.colls[pose % len(s.colls)]; bpy.context.collection.objects.link(e)
+        e.location = loc; e.rotation_euler.z = yaw; e.scale = (size,) * 3; s.items.append(e); return e
 
 # ---------- child ----------
-def child(scale=1.0, skin='#c98a62', hair='#2a1710', dress='#f4c542'):
+def child(scale=1.0, skin='#c98a62', hair='#2a1710', dress='#f4c542', face=None, sit=False, bow=True):
     """Girl about 1.2 units tall facing +Y (we see her from behind when the camera looks along +Y)."""
     root = empty(name='child'); root.scale = (scale,) * 3
     sk = mat('skin', skin, .5, sss=.25); cl = mat('dress', dress, .85, sheen=.6, bump=.3, bump_scale=60); hr = mat('hair', hair, .38, bump=.7, bump_scale=45, sheen=.2)
     for s in (1, -1):
+        if sit:   # seat at z = .32, shins hanging down in front
+            tube([(s * .07, 0, .36), (s * .08, .22, .36), (s * .08, .27, .32), (s * .08, .28, .05)], .046, sk, root); ball((.055, .09, .04), (s * .08, .32, .03), mat('sock', '#ffffff', .9), root); continue
         cyl(.042, .34, (s * .07, 0, .19), sk, .05, root); ball((.055, .09, .04), (s * .07, .03, .04), mat('sock', '#ffffff', .9), root)
     d = lathe([(0, .30), (.215, .30), (.20, .36), (.15, .55), (.115, .72), (.12, .80), (.07, .86), (0, .87)], cl, parent=root)
     for v in d.data.vertices:   # folds at the hem
@@ -355,12 +421,28 @@ def child(scale=1.0, skin='#c98a62', hair='#2a1710', dress='#f4c542'):
         tube([(0, 0, 0), (s * .07, .01, -.12), (s * .08, .06, -.30)], .036, sk, a); tube([(0, 0, .0), (s * .055, .01, -.09)], .056, cl, a, [.9, 1]); ball(.043, (s * .08, .07, -.33), sk, a)
     h = empty((0, 0, .9), root, 'chead'); cyl(.04, .1, (0, 0, -.01), sk, parent=h)
     ball((.155, .16, .17), (0, .01, .16), sk, h)
-    bob = blob([((0, -.02, .19), (.178, .172, .172)), ((0, -.06, .08), (.17, .13, .13)), ((.12, -.01, .07), (.06, .1, .13)), ((-.12, -.01, .07), (.06, .1, .13))], .012, 6, 'bob')
+    if face:
+        _face(h, sk, face)
+    fy = -.035 if face else 0
+    bob = blob([((0, -.02 + fy, .19), (.178, .172, .172)), ((0, -.005, .285), (.15, .15, .062)), ((0, -.06, .08), (.17, .13, .13)), ((.12, -.01, .07), (.06, .1, .13)), ((-.12, -.01, .07), (.06, .1, .13))], .012, 6, 'bob')
     bob.data.materials.append(hr); bob.parent = h
+    if not bow: return dict(root=root, head=h, arms=arms)
     rib = mat('ribbon', '#d93b4a', .5)
     for s in (1, -1): ball((.05, .02, .035), (s * .05, -.13, .32), rib, h, (0, s * .4, 0))
     ball(.02, (0, -.14, .32), rib, h)
     return dict(root=root, head=h, arms=arms)
+
+def _face(h, sk, mood):
+    """Simple cartoon face on the +Y side of a child's head. mood: happy, sad, wow."""
+    ey = mat('eyew', '#ffffff', .15, coat=1); dk = mat('pupil', '#1c0f0a', .08, coat=1); hl = mat('spark', '#ffffff', .2, emit=1.2); br = mat('brow', '#2a1710', .7); lip = mat('lip', '#7a2a24', .5); ch = mat('cheek', '#e2806a', .8)
+    for s in (1, -1):
+        x = s * .06; ball((.036, .018, .044), (x, .147, .155), ey, h, (0, 0, -s * .3)); ball((.023, .012, .031), (x * .96, .162, .152), dk, h, (0, 0, -s * .3)); ball((.007, .005, .009), (x * .96 + .008, .173, .165), hl, h)
+        up = {'happy': (.012, -.002), 'wow': (.012, .012), 'sad': (.022, -.010)}[mood]   # inner end, outer end
+        tube([(s * .032, .160, .213 + up[0]), (s * .062, .152, .222 + (up[0] + up[1]) / 2), (s * .092, .128, .211 + up[1])], .0058, br, h, [.8, 1, .5])
+        ball((.022, .008, .014), (s * .094, .128, .098), ch, h, (0, 0, -s * .6))
+    ball((.016, .016, .013), (0, .172, .118), sk, h)
+    if mood == 'wow': ball((.017, .01, .022), (0, .156, .068), lip, h)
+    else: c = .016 if mood == 'happy' else -.013; tube([(-.036, .150, .07 + c * .6), (0, .160, .07 - c * .6), (.036, .150, .07 + c * .6)], .0058, lip, h, [.6, 1, .6])
 
 # ---------- places ----------
 def house(loc, wall, roof, parent, hz=None, w=8, d=9, h=5.2, seed=0, rot=0):
@@ -438,3 +520,15 @@ def sky(top, mid, low, strength=1.0, stars=0, horizon=.0):
 def blink(rig, t, times):
     k = max([max(0, 1 - abs(t - b) / .11) for b in times] + [0])
     for l in rig['lids']: l.rotation_euler.x = LID + k * (1.62 - LID)
+
+def render_cli(a, SHOTS, build, fps, fast=()):
+    """SHOT OUT_DIR [first] [last] [step]. Finished frames are skipped, so it can be stopped and rerun. step 0 = automatic."""
+    import sys, os, time
+    draft = '--draft' in sys.argv; shot, out = a[0], a[1]; D = SHOTS[shot]; n = round(D * fps); g = lambda i, d: int(a[i]) if len(a) > i and int(a[i]) >= 0 else d
+    first, last, step = g(2, 0), g(3, n - 1), g(4, 0) or (1 if shot in fast else 2); os.makedirs(out, exist_ok=True)
+    todo = [i for i in sorted({*range(first, last + 1, step), last}) if not os.path.exists(f'{out}/{shot}_{i:04d}.png')]
+    if not todo: return
+    s = reset((304, 540) if draft else (608, 1080), 6, fps); t0 = time.time(); fn = build(shot); print('BUILD', shot, round(time.time() - t0, 1), flush=True)
+    for i in todo:
+        t0 = time.time(); fn(i / fps, D); s.cycles.seed = i; tmp = f'{out}/_{shot}.png'; s.render.filepath = tmp
+        bpy.ops.render.render(write_still=True); os.replace(tmp, f'{out}/{shot}_{i:04d}.png'); print('FRAME', shot, i, round(time.time() - t0, 1), flush=True)
