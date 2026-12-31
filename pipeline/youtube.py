@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """Upload to the channel with the official YouTube Data API.
 
-youtube.py signin-start          print the page and code the owner enters to allow uploads
-youtube.py signin-finish         wait for the owner's approval and store the sign-in, encrypted
+youtube.py signin-start          print the Google page where the owner allows uploads
+youtube.py signin-finish URL     after approval Google sends the browser to a 127.0.0.1 page that does not load;
+                                 pass that page's full address to store the sign-in, encrypted
 youtube.py whoami                show which channel the sign-in belongs to
 youtube.py upload post.json      upload one video from plan.py (scheduled or private), print its id
 youtube.py scheduled             list upcoming and recent uploads as JSON, for plan.py
-youtube.py delete VIDEO_ID       delete one video (only when the owner asks)
 
-Needs YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET (an OAuth client of type "TVs and Limited Input devices").
+Needs YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET (a Personal mode OAuth client of type "Desktop app").
 The sign-in is encrypted with the client secret, so the stored file is useless without it.
 """
-import base64, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, hashlib, json, os, secrets, sys, time, urllib.error, urllib.parse, urllib.request
 from cryptography.fernet import Fernet
 from common import config
 
-SCOPE = "https://www.googleapis.com/auth/youtube"
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"  # upload and view, nothing else
 API = os.environ.get("YOUTUBE_API_BASE", "https://www.googleapis.com")
 OAUTH = os.environ.get("YOUTUBE_OAUTH_BASE", "https://oauth2.googleapis.com")
-PENDING = "/tmp/youtube-device-code.json"
+PENDING = "/tmp/youtube-signin.json"
+REDIRECT = "http://127.0.0.1:8765"
 
 
 def env(name):
@@ -50,29 +51,31 @@ def form(path, **kw):
 
 
 def signin_start():
-    s, _, b = form("/device/code", client_id=env("YOUTUBE_CLIENT_ID"), scope=SCOPE)
-    if s != 200:
-        sys.exit(f"Google refused to start the sign-in: {b}")
-    b["until"] = time.time() + b["expires_in"]
+    p = {"verifier": secrets.token_urlsafe(64), "state": secrets.token_urlsafe(24)}
     with open(os.open(PENDING, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
-        json.dump(b, f)
-    print(f"Open {b['verification_url']} and enter {b['user_code']} (valid {b['expires_in'] // 60} minutes)")
+        json.dump(p, f)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(p["verifier"].encode()).digest()).rstrip(b"=").decode()
+    print("https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(dict(
+        client_id=env("YOUTUBE_CLIENT_ID"), redirect_uri=REDIRECT, response_type="code", scope=SCOPE, state=p["state"],
+        code_challenge=challenge, code_challenge_method="S256", access_type="offline", prompt="consent")))
 
 
-def signin_finish():
-    p = json.load(open(PENDING)); wait = p["interval"]; stop = min(p["until"], time.time() + 540)
-    while time.time() < stop:
-        s, _, b = form("/token", client_id=env("YOUTUBE_CLIENT_ID"), client_secret=env("YOUTUBE_CLIENT_SECRET"), device_code=p["device_code"],
-                       grant_type="urn:ietf:params:oauth:grant-type:device_code")
-        if s == 200:
-            path = config()["youtube_signin"]; os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
-                f.write(box().encrypt(b["refresh_token"].encode()))
-            os.remove(PENDING); print("Signed in."); return whoami()
-        if b.get("error") not in ("authorization_pending", "slow_down"):
-            sys.exit(f"sign-in failed: {b.get('error')}")
-        wait += 5 * (b["error"] == "slow_down"); time.sleep(wait)
-    sys.exit("not approved yet; run signin-finish again, or signin-start if the code has expired")
+def signin_finish(url):
+    p = json.load(open(PENDING)); q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
+    if q.get("state") != p["state"]:
+        sys.exit("this address does not belong to the sign-in that was started")
+    if "code" not in q:
+        sys.exit(f"sign-in was not approved: {q.get('error')}")
+    s, _, b = form("/token", client_id=env("YOUTUBE_CLIENT_ID"), client_secret=env("YOUTUBE_CLIENT_SECRET"), code=q["code"],
+                   code_verifier=p["verifier"], redirect_uri=REDIRECT, grant_type="authorization_code")
+    if s != 200:
+        sys.exit(f"sign-in failed: {b.get('error')}")
+    if not set(SCOPE.split()) <= set(b.get("scope", "").split()):
+        sys.exit("one of the two permissions was left unticked; start the sign-in again")
+    path = config()["youtube_signin"]; os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+        f.write(box().encrypt(b["refresh_token"].encode()))
+    os.remove(PENDING); print("Signed in."); whoami()
 
 
 def auth():
@@ -143,12 +146,7 @@ def scheduled():
     print(json.dumps(out, indent=1))
 
 
-def delete(vid):
-    s, _, b = call(f"{API}/youtube/v3/videos?id={vid}", headers=auth(), method="DELETE")
-    print("deleted" if s == 204 else f"error {s}: {b.get('error')}")
-
-
 if __name__ == "__main__":
     a = sys.argv[1:]
-    {"signin-start": signin_start, "signin-finish": signin_finish, "whoami": whoami, "scheduled": scheduled,
-     "upload": lambda: upload(json.load(open(a[1]))), "delete": lambda: delete(a[1])}[a[0]]()
+    {"signin-start": signin_start, "signin-finish": lambda: signin_finish(a[1]), "whoami": whoami, "scheduled": scheduled,
+     "upload": lambda: upload(json.load(open(a[1])))}[a[0]]()

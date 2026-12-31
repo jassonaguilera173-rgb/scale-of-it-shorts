@@ -32,7 +32,7 @@ It works from `config.json` and stops early when something is not ready. It neve
 14. Copy the videos to `/mnt/project-files/pipeline/<week>/`. Send the person one short message: what is scheduled and when,
     last week's best video, and anything dropped.
 
-If the person says pause, set `live` to false. If they say to pull a video, delete it with `youtube.py delete` (it asks for the video id).
+If the person says pause, set `live` to false. To pull a video, the person deletes it in YouTube Studio: the sign-in can upload and view, not delete.
 
 ## episode.json
 
