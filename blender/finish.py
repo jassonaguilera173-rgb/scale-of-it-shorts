@@ -14,10 +14,13 @@ total = len(files) / FPS; work = out + '.work'; os.makedirs(work, exist_ok=True)
 
 # ---- narration: cut each line from the take, nudge the tempo, place it ----
 a = json.load(open(f'{voice}/align.json')); txt = ''.join(a['characters']); cs, ce = a['character_start_times_seconds'], a['character_end_times_seconds']
-lines = [l for _, l in json.load(open(f'{ep}/lines.json'))]; F = E.TEMPO; pos = 0; words = []; filt = [f'[0:a]rubberband=tempo={F},asplit={len(lines)}' + ''.join(f'[r{k}]' for k in range(len(lines)))]
+lines = [l for _, l in json.load(open(f'{ep}/lines.json'))]; F = E.TEMPO; pos = 0; words = []; filt = [f'[0:a]asplit={len(lines)}' + ''.join(f'[r{k}]' for k in range(len(lines)))]
 for k, (l, at) in enumerate(zip(lines, E.STARTS)):
-    i = txt.index(l); pos = i + len(l); s0 = max(0, cs[i] - .04); e0 = ce[pos - 1] + .10
-    filt.append(f'[r{k}]atrim={s0 / F:.3f}:{e0 / F:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={(e0 - s0) / F - .05:.3f}:d=0.05,adelay={int(at * 1000)}[s{k}]')
+    i = txt.index(l, pos); pos = i + len(l); s0 = max(0, cs[i] - .04); e0 = ce[pos - 1] + .10
+    room = (E.STARTS[k + 1] if k + 1 < len(lines) else total) - at - .06; F = max(E.TEMPO, (e0 - s0) / room)      # a slower take is sped up just enough to fit its slot
+    if F > 1.25: sys.exit(f'line {k} needs tempo {F:.2f} to fit {room:.2f}s: {l}')
+    if F > E.TEMPO: print(f'line {k}: tempo {F:.2f}')
+    filt.append(f'[r{k}]atrim={s0:.3f}:{e0:.3f},asetpts=PTS-STARTPTS,rubberband=tempo={F:.4f},afade=t=in:d=0.015,afade=t=out:st={(e0 - s0) / F - .05:.3f}:d=0.05,adelay={int(at * 1000)}[s{k}]')
     j = i
     for w in l.split(' '): words.append((w, at + (cs[j] - s0) / F, at + (ce[j + len(w) - 1] - s0) / F, k)); j += len(w) + 1
 filt.append(''.join(f'[s{k}]' for k in range(len(lines))) + f'amix=inputs={len(lines)}:normalize=0,apad=whole_dur={total},atrim=0:{total}[o]')
