@@ -13,6 +13,6 @@ def counter(t):
     f = lambda n: f'{round(9 * 2 ** n):,} LB'
     if t < A: return ('NIGHT 24', f(24), None)
     if t < B: n = sum(t >= x for x in NIGHTS); return (f'NIGHT {n}' if n else 'NIGHT 0', f(n), 'A NORMAL CAT' if n == 0 else 'x2 EVERY NIGHT')
-    if t < C: n = 3 + 8 * min(1, (t - B) / 1.1); return (f'NIGHT {int(n)}', f(n), 'HEAVIER THAN AN ELEPHANT' if n >= 11 else None)
-    if t < D: n = 11 + 13 * min(1, (t - C) / 1.5); return (f'NIGHT {int(n)}', f(n), 'HEAVIER THAN THE TITANIC' if n >= 24 else None)
+    if t < C: n = 3 + 8 * min(1, (t - B) / 1.1); return (f'NIGHT {int(n)}', f(int(n)), 'HEAVIER THAN AN ELEPHANT' if n >= 11 else None)
+    if t < D: n = 11 + 13 * min(1, (t - C) / 1.5); return (f'NIGHT {int(n)}', f(int(n)), 'HEAVIER THAN THE TITANIC' if n >= 24 else None)
     return ('NIGHT 24', f(24), None)

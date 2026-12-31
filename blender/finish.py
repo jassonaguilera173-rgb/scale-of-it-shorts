@@ -75,10 +75,19 @@ def hud(d, t):
     tw = d.textlength(night, NIGHT); d.rounded_rectangle((W / 2 - tw / 2 - 30, y, W / 2 + tw / 2 + 30, y + 62), 31, fill='#e8323c'); d.text((W / 2, y + 31), night, font=NIGHT, fill='white', anchor='mm')
     d.text((W / 2, y + 130), num, font=NUM, fill='white', anchor='mm', stroke_width=9, stroke_fill='#10131c')
     if sub: d.text((W / 2, y + 215), sub, font=SUB, fill='#ffd21f', anchor='mm', stroke_width=6, stroke_fill='#10131c')
+load = lambda p: np.array(Image.open(p).convert('RGB'))
+def between(p):
+    """In-between frame from its two rendered neighbours, moving pixels along the optical flow both ways."""
+    import cv2
+    k = int(p[-8:-4]); a, b = (p[:-8] + f'{q:04d}.png' for q in (k - 1, k + 1)); A, B = load(a), load(b); ga, gb = (cv2.cvtColor(x, cv2.COLOR_RGB2GRAY) for x in (A, B))
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); fw, bw = dis.calc(ga, gb, None), dis.calc(gb, ga, None)
+    yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]].astype('f'); wp = lambda im, f: cv2.remap(im, xx - f[..., 0] * .5, yy - f[..., 1] * .5, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype('f')
+    x, y = wp(A, fw), wp(B, bw); d = np.abs(x - y).max(2, keepdims=True); m = np.clip((d - 40) / 60, 0, 1)      # where the two disagree, trust the nearer earlier frame
+    return np.clip(x * (.5 + .5 * m) + y * (.5 - .5 * m), 0, 255).astype('uint8')
 lim = float(sys.argv[5]) if len(sys.argv) > 5 else 1e9
 enc = subprocess.Popen(ff + ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{work}/mix.wav', '-vf', 'unsharp=5:5:0.5,noise=alls=3:allf=t', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 for i, p in enumerate(files):
     if i / FPS > lim: break
-    im = (Image.open(p).convert('RGB') if os.path.exists(p) else Image.new('RGB', (720, 1280), '#345')).resize((W, H), Image.LANCZOS)
+    im = Image.fromarray(load(p) if os.path.exists(p) else between(p)).resize((W, H), Image.LANCZOS)
     d = ImageDraw.Draw(im, 'RGBA'); hud(d, i / FPS); caption(d, i / FPS); enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(out, f'{total:.2f}s', 'line ends', [round(max(x[2] for x in words if x[3] == k), 2) for k in range(len(lines))], 'missing frames', sum(not os.path.exists(p) for p in files))

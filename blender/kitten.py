@@ -1,4 +1,5 @@
 """Sample episode: the kitten that doubled every night. Usage: python kitten.py SHOT OUT_DIR [first] [last] [step] [--draft]
+Safe to stop and rerun: finished frames are skipped. Use step 2 for the daily render.
 World units: the cat always sits 1.25 units tall; every place is built in metres and scaled around it."""
 import sys, time, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -64,7 +65,7 @@ def table():
     """Night zero: an ordinary cat beside a glass of water in the sun; rainbow light on the table."""
     sky(*DAY, .75); c = cat(density=1.15); k = 2.7   # a real sitting cat is ~0.46 m, so 1 m = 2.7 units
     g = room(k); g.location = (-.5, 2.3, -.85 * k + .25)
-    top = mat('table', '#8a5228', .28, bump=.12, bump_scale=3, vary=.35, coat=.3); box((6, 3.4, .12), (0, 0, -.06), top, bevel=.03).cycles.is_caustics_receiver = True
+    top = mat('table', '#8a5228', .28, bump=.12, bump_scale=3, vary=.35, coat=.3); box((8, 7, .12), (0, -1.8, -.06), top, bevel=.03).cycles.is_caustics_receiver = True
     gl, wt = water_glass((.60, -.52, .0), .52); gl.cycles.is_caustics_caster = wt.cycles.is_caustics_caster = True
     # dispersion: a small prism pendant scatters a spectrum over the wood (light streaks painted by spot gels)
     pr = cyl(.11, .42, (-.78, -.5, .11), glass('prism', '#ffffff', 1.55, 1.0), rot=(math.pi / 2, 0, .5), smooth=False); pr.data = pr.data.copy()
@@ -73,14 +74,14 @@ def table():
         l = bpy.data.lights.new('ray', 'AREA'); l.shape = 'RECTANGLE'; l.size = .07; l.size_y = .5; l.energy = .25; l.color = rgb(col)[:3]; l.spread = .12
         o = bpy.data.objects.new('ray', l); bpy.context.collection.objects.link(o); o.location = (-.62 + i * .052, -.86 - i * .012, .5); o.rotation_euler = (0, 0, -.35); o.visible_camera = o.visible_glossy = o.visible_transmission = False
     lamp = sun((.95, 0, 2.75), 5.5, '#ffe3b8', .012); lamp.data.cycles.is_caustics_light = True
-    area((-1.8, -3, 2.4), (0, 0, .7), 2, 75, '#ffeedd'); area((2.6, -1.2, 1.6), (0, 0, .6), 1, 22, '#bcd8ff')
+    area((-1.8, -3, 2.4), (0, 0, .7), 2, 130, '#ffeedd'); area((2.6, -1.2, 1.6), (0, 0, .6), 1, 22, '#bcd8ff')
     gl.modifiers.clear(); cam = Cam(52, 1.6)
     def f(t, D):
-        e = ease(t / 3.6); u = ease((t - .8) / .6) - ease((t - 2.7) / .6); z = 1; g2 = ease((t - 3.6) / 2.6)
+        e = ease(t / 3.6); u = ease((t - .8) / .6) - ease((t - 2.7) / .6); z = 1; g2 = ease((t - 3.6) / 2.1)
         for i, b in enumerate((3.95, 4.75, 5.35)):   # each night: a quick springy jump to 1.26x (double the weight)
             q = max(0, t - b); z *= 1 + .26 * (1 - math.exp(-q * 11) * math.cos(q * 17)) * (q > 0)
         c['size'] = z; lamp.rotation_euler = (.95, 0, 2.75 + .9 * g2); life(c, t, (.40 * u, .16 * u), (.5, 2.75, 3.95, 4.75, 5.35)); c['root'].location = (-.1 * g2, .35 * g2, 0)
-        wt.location.z = 0; cam.put(lerp(lerp((-.75, -4.1, 1.35), (.38, -3.5, .85), e), (.30, -5.1, .9), g2), lerp(lerp((.12, 0, .56), (.2, 0, .60), e), (.08, 0, 1.12), g2), (.0, -.3, .9), .02, t)
+        wt.location.z = 0; cam.put(lerp(lerp((-.75, -4.1, 1.35), (.38, -3.5, .85), e), (.30, -6.3, 1.15), g2), lerp(lerp((.12, 0, .56), (.2, 0, .60), e), (.12, 0, 1.42), g2), (.0, -.3, .9), .02, t)
     return f
 
 def grass(size, loc, parent, n, seed=1):
@@ -156,10 +157,10 @@ def city():
 
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]; shot, out = a[0], a[1]; draft = '--draft' in sys.argv
-    s = reset((360, 640) if draft else (720, 1280), 8 if draft else 8, FPS); D = SHOTS[shot]; n = round(D * FPS)
-    first, last, step = (int(a[2]) if len(a) > 2 else 0), (int(a[3]) if len(a) > 3 else n - 1), (int(a[4]) if len(a) > 4 else 1)
+    s = reset((360, 640) if draft else (608, 1080), 8 if draft else 6, FPS); D = SHOTS[shot]; n = round(D * FPS)
+    first, last, step = (int(a[2]) if len(a) > 2 else 0), (int(a[3]) if len(a) > 3 and int(a[3]) >= 0 else n - 1), (int(a[4]) if len(a) > 4 else 1)
     t0 = time.time(); fn = window(True) if shot == 'bed' else globals()[shot](); print('BUILD', round(time.time() - t0, 1), flush=True); os.makedirs(out, exist_ok=True)
-    for i in range(first, last + 1, step):
+    for i in sorted({*range(first, last + 1, step), last}):   # finish.py fills skipped frames in
         p = f'{out}/{shot}_{i:04d}.png'
         if os.path.exists(p) and '--force' not in sys.argv: continue
-        t0 = time.time(); fn(i / FPS, D); s.cycles.seed = i; s.render.filepath = p; bpy.ops.render.render(write_still=True); print('FRAME', shot, i, round(time.time() - t0, 1), flush=True)
+        t0 = time.time(); fn(i / FPS, D); s.cycles.seed = i; tmp = f'{out}/_{shot}.png'; s.render.filepath = tmp; bpy.ops.render.render(write_still=True); os.replace(tmp, p); print('FRAME', shot, i, round(time.time() - t0, 1), flush=True)

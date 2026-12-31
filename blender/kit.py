@@ -13,7 +13,8 @@ def reset(res=(720, 1280), samples=16, fps=24):
     c.adaptive_threshold = 0.05
     c.use_denoising = True
     c.denoiser = 'OPENIMAGEDENOISE'
-    c.max_bounces = 8; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 8; c.transparent_max_bounces = 6
+    c.max_bounces = 6; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.transmission_bounces = 8; c.transparent_max_bounces = 6
+    c.denoising_prefilter = 'FAST'
     c.sample_clamp_indirect = 4
     c.blur_glossy = 0.5
     c.caustics_reflective = False
@@ -203,7 +204,7 @@ def fur(o, count, length, colorf, lenf, density_children=30, seed=1, radius=.002
     for v in me.vertices:
         k = lenf(v.co); gd.add([v.index], 1.0 if k > .02 else 0.0, 'REPLACE'); gl.add([v.index], max(k, .02), 'REPLACE')
     def shader(name, rough, root):
-        m, nt, p = _new(name); a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'
+        m, nt, p = _new(name); a = nt.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'Col'
         p.inputs['Roughness'].default_value = rough; p.inputs['Sheen Weight'].default_value = .3; p.inputs['Specular IOR Level'].default_value = .3
         if root:   # darker at the roots, brighter at the tips: depth in the coat
             h = nt.nodes.new('ShaderNodeHairInfo'); r = nt.nodes.new('ShaderNodeMapRange'); r.inputs[3].default_value = .45; r.inputs[4].default_value = 1.15
@@ -219,8 +220,38 @@ def fur(o, count, length, colorf, lenf, density_children=30, seed=1, radius=.002
     st.child_type = 'INTERPOLATED'; st.rendered_child_count = density_children; st.child_percent = 1
     st.clump_factor = .35; st.roughness_1 = .008; st.roughness_1_size = .2; st.roughness_endpoint = .01; st.roughness_2 = .01; st.child_length = 1
     st.radius_scale = radius; st.root_radius = 1; st.tip_radius = .15
-    ps.vertex_group_density = 'den'; ps.vertex_group_length = 'len'
-    return o
+    ps.vertex_group_density = 'den'   # length is applied while baking
+    return bake_fur(o, mod, [max(.02, lenf(v.co)) for v in me.vertices])
+
+def bake_fur(o, mod, vlen):
+    """Turn the particle hair into a curves object in the mesh's own space, so moving the character does not rebuild the fur."""
+    import numpy as np
+    from mathutils.kdtree import KDTree
+    ps = mod.particle_system; st = ps.settings; st.child_percent = st.rendered_child_count
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update(); oe = o.evaluated_get(dg); pe = oe.particle_systems[-1]
+    np_, nc = len(pe.particles), len(pe.child_particles); steps = 2 ** st.display_step + 1
+    rng = range(np_, np_ + nc) if nc else range(np_)
+    pts = np.array([pe.co_hair(oe, particle_no=i, step=s) for i in rng for s in range(steps)], 'f').reshape(-1, steps, 3)
+    M = np.array(oe.matrix_world.inverted(), 'f'); pts = pts @ M[:3, :3].T + M[:3, 3]   # hairs are reported in world space
+    me = o.data; kd = KDTree(len(me.vertices))
+    for v in me.vertices: kd.insert(v.co, v.index)
+    kd.balance(); near = np.array([kd.find(p)[1] for p in pts[:, 0]]); hl = np.array(vlen, 'f')[near]
+    # trim each hair to its length and respace 4 points along it
+    seg = np.linalg.norm(np.diff(pts, axis=1), axis=2); keep = seg.sum(1) > 1e-4; pts, seg, near, hl = pts[keep], seg[keep], near[keep], hl[keep]
+    n, m = len(pts), 4; cum = np.concatenate([np.zeros((n, 1), 'f'), np.cumsum(seg, 1)], 1); new = np.empty((n, m, 3), 'f'); ii = np.arange(n)
+    for q in range(m):
+        d = cum[:, -1] * hl * q / (m - 1) * .9999; j = np.clip((cum <= d[:, None]).sum(1) - 1, 0, steps - 2); f = ((d - cum[ii, j]) / np.maximum(seg[ii, j], 1e-9))[:, None]
+        new[:, q] = pts[ii, j] * (1 - f) + pts[ii, j + 1] * f
+    pts = new
+    cv = bpy.data.hair_curves.new('fur'); cv.add_curves([m] * n); cv.attributes['position'].data.foreach_set('vector', pts.ravel())
+    r = cv.attributes.get('radius') or cv.attributes.new('radius', 'FLOAT', 'POINT')
+    r.data.foreach_set('value', np.tile(np.linspace(1, .15, m, dtype='f') * st.radius_scale / 2, n))
+    vc = np.zeros((len(me.vertices), 4), 'f'); lv = np.zeros(len(me.loops), 'i'); me.loops.foreach_get('vertex_index', lv)
+    lc = np.zeros(len(me.loops) * 4, 'f'); me.color_attributes['Col'].data.foreach_get('color', lc); vc[lv] = lc.reshape(-1, 4)
+    col = vc[near]
+    cv.attributes.new('Col', 'FLOAT_COLOR', 'CURVE').data.foreach_set('color', col.ravel())
+    cv.materials.append(me.materials[1]); f = bpy.data.objects.new('fur', cv); bpy.context.collection.objects.link(f); f.parent = o
+    o.modifiers.remove(mod); return o
 
 # ---------- cat ----------
 LID = .62   # resting upper eyelid angle
