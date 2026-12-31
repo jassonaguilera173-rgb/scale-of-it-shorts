@@ -6,8 +6,10 @@ from kit import *
 import kitten as S1            # room(), car(), street pieces
 FPS, K = 24, .38
 SHOTS = {'garden': 3.75, 'bellcu': 4.25, 'jump': 3.7, 'sofa': 3.65, 'street': 5.2, 'can': 4.8, 'city': 2.15, 'food': 3.95, 'earth': 5.7,
-         'everybody': 3.15, 'alone': 3.2, 'night': 4.8, 'far': 2.6, 'home': 1.55, 'past': 2.45, 'last': 1.5}
-FAST = {'garden', 'jump', 'can', 'home', 'past', 'last', 'sofa'}          # rendered at every frame, the rest at every second frame
+         'everybody': 3.15, 'alone': 3.2, 'night': 4.8, 'far': 2.6, 'home': 1.55, 'past': 2.45, 'last': 1.5, 'hook': 5.0, 'outro': 8.5}
+FAST = {'garden', 'jump', 'can', 'home', 'past', 'last', 'sofa', 'outro'}          # rendered at every frame, the rest at every second frame
+CALM = {'garden': [(.72, 1.0), (2.95, 9)], 'jump': [(0, 1.38), (2.05, 2.58), (3.42, 9)], 'can': [(.75, 1.7), (4.15, 9)], 'sofa': [(1.95, 9)], 'last': [(0, .7)], 'outro': [(0, 3.1), (4.3, 5.7), (6.4, 7.5), (8.2, 9)]}   # slow stretches inside those shots
+GRASS = {'garden', 'jump', 'can', 'past', 'last', 'bellcu', 'outro'}          # full-screen lawn: fewer samples, the denoiser copes
 DAY = ('#1f6fd6', '#6fb3f0', '#dcefff')
 pi = math.pi
 
@@ -288,7 +290,9 @@ def s_food():
         e = ease(t / D); cam.put(lerp((1.2, -7.2, .9), (-.6, -8.0, 2.0), e), lerp((0, 5, 1.9), (0, 5, 2.7), e), (0, 1, 1), .03, t)
     return f
 
-def s_earth():
+def s_hook(): return s_earth(True)
+
+def s_earth(dense=False):
     from mathutils import Matrix
     import json, numpy as np
     from PIL import Image, ImageDraw
@@ -309,14 +313,22 @@ def s_earth():
     air = ball(1.035, (0, 0, 0), None, seg=96); m, nt2, p = new_('air'); nt2.nodes.remove(p); lw = nt2.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; em = nt2.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = rgb('#5fb4ff'); em.inputs[1].default_value = 1.1; tr = nt2.nodes.new('ShaderNodeBsdfTransparent'); mx = nt2.nodes.new('ShaderNodeMixShader'); pw = nt2.nodes.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 3
     L2 = nt2.links.new; L2(lw.outputs['Facing'], pw.inputs[0]); L2(pw.outputs[0], mx.inputs[0]); L2(tr.outputs[0], mx.inputs[1]); L2(em.outputs[0], mx.inputs[2]); L2(mx.outputs[0], nt2.nodes['Material Output'].inputs[0]); air.data.materials.append(m)
     cr, rigs = crowd_of(16, .9); ks = []; R = random.Random(12)
-    for lat, lon in ((48, -100), (36, -84), (58, -118), (-8, -58), (-24, -52), (12, -5), (24, 14), (50, 12), (5, 24), (64, -45), (-30, -66), (20, -101), (40, -3), (66, 25)):
-        la, lo = math.radians(lat), math.radians(lon); n = Vector((math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la))); e = cr.add(n * 1.01, 0, .17, R.randrange(3)); e.rotation_mode = 'QUATERNION'
+    spots = ((48, -100), (36, -84), (58, -118), (-8, -58), (-24, -52), (12, -5), (24, 14), (50, 12), (5, 24), (64, -45), (-30, -66), (20, -101), (40, -3), (66, 25)); R0 = Matrix.Rotation(-.62, 3, 'Z').transposed() @ Matrix.Rotation(.42, 3, 'X').transposed(); H = Vector((0, -.955, .30)).normalized()
+    if dense: pts = [(math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z) for i, z in ((i, 1 - 2 * (i + .5) / 400) for i in range(400))]; dirs = [R0 @ Vector(p) for p in pts if p[1] < .35 and H.angle(Vector(p)) > .20]
+    else: dirs = [Vector((math.cos(a) * math.cos(b), math.cos(a) * math.sin(b), math.sin(a))) for a, b in ((math.radians(x), math.radians(y)) for x, y in spots)]
+    for n in dirs:
+        e = cr.add(n * 1.01, 0, R.uniform(.132, .148) if dense else .17, R.randrange(3)); e.rotation_mode = 'QUATERNION'
         zq = n.to_track_quat('Z', 'Y'); from mathutils import Quaternion; e.rotation_quaternion = zq @ Quaternion((0, 0, 1), 0 + R.uniform(-.3, .3)); ks.append((e, n, zq, R.uniform(0, 6)))
+    if dense: hero = cat(30, 1.0); bell(hero)
     sun((1.0, 0, .75), 5, '#fff4e0', .01); area((-3, -4, 1), (0, 0, 0), 3, 60, '#8fc0ff'); cam = Cam(40)
     def f(t, D):
-        globe.rotation_euler = (.42, 0, -.62 + .13 * t)                                             # Americas and the Atlantic face the camera
+        globe.rotation_euler = (.42, 0, -.62 + (.13 * t if not dense else .012 * t))                                             # Americas and the Atlantic face the camera
         for i, (e, n, zq, ph) in enumerate(ks): q = max(0, math.sin(t * 5 + ph)) ** 2; w = globe.rotation_euler.to_matrix() @ n; up = (w * .55 + Vector((0, 0, .65))).normalized(); fw = Vector((-.25 * w.x, 1, 0)); fw = (fw - up * fw.dot(up)).normalized(); e.location = w * (1.0 + .04 * q); e.rotation_quaternion = Matrix((fw.cross(up), fw, up)).transposed().to_quaternion()
         for i, g in enumerate(rigs): blink(g, t + i, (1.2, 2.9, 4.6)); g['tail'].rotation_euler.z = .2 * math.sin(t * 3)
+        if dense:                                                                                  # whole planet first, then push in on the one with the bell
+            up = (H * .55 + Vector((0, 0, .65))).normalized(); hr = hero['root']; hr.location = H * 1.0; hr.rotation_euler = (.42, 0, 0); hr.scale = (.165,) * 3
+            z = ease((t - 2.45) / 1.3); hero['head'].rotation_euler = (-.38 - .05 * z, .22 * z * math.sin(max(0, t - 3.2) * 3), .5 * math.sin(t * 1.4) * (1 - z)); blink(hero, t, (1.2, 4.1)); hero['tail'].rotation_euler.z = .2 * math.sin(t * 3)
+            cam.put(lerp((0, lerp(-3.0, -4.3, ease(t / 1.5)), .55), (0, -1.80, .52), z), lerp((0, 0, .03), (0, -.96, .385), z), lerp((0, -1, .3), (0, -1.02, .38), z), .008 * (1 - z), t); return
         e = ease(t / 2.2); cam.put(lerp((0, -2.0, .55), (0, -4.0, .35), e), lerp((0, 0, .45), (0, 0, .06), e), None, .008, t)
     return f
 from kit import _mix as mix_, _ss as ss_, _new as new_
@@ -440,5 +452,24 @@ def s_last():
         m['head'].rotation_euler = (lerp(-.2, -.30, t / D), 0, .25 * (1 - ease(t / D))); cam.put(GCAM[0], GCAM[1], lerp((0, .3, .4), (0, -.2, .3), t / D), 0, t)
     return f
 
+def s_outro():
+    """Epilogue: Mia, the hole and two trash cans. Four kittens hop in for the follow line, then Biscuit looks out of the hole again."""
+    garden(); ks = heroes(5); m = mia((-.68, .80, 0), pi + .70, 'happy'); A, B = trashcan(), trashcan(); A.location = (.10, 1.10, 0); B.location = (.80, .80, 0); B.rotation_euler.z = .5; cam = Cam(33, 4)
+    seats = [(-.60, -.12), (.60, -.14), (-.30, -.66), (.32, -.68)]
+    def f(t, D):
+        face = ease((t - .5) / .4) - ease((t - 2.6) / .4)                                          # at the hole, at us and a slow head shake, back to the hole
+        m['head'].rotation_euler = (lerp(-.30, .02, face), 0, lerp(.10, -.62, face) + .22 * math.sin(t * 7) * face); wave = ease((t - 3.2) / .3) - ease((t - 5.5) / .3)
+        a, b = m['arms']; a.rotation_euler = (.15 + 2.5 * wave, 0, -.75 * wave + .28 * math.sin(t * 13) * wave); b.rotation_euler = (.15, 0, 0)
+        if wave > 0: m['head'].rotation_euler = (lerp(-.30, .02, wave), .08 * math.sin(t * 6) * wave, lerp(.10, -.62, wave))
+        for i, (x, y) in enumerate(seats):
+            k = ks[i + 1]; t0 = 3.2 + i * .13; q = (t - t0) / .5; s = 1 if x > 0 else -1
+            if q < 0: k.hide()
+            elif q < 1: k.pose('run', arc((x + s * .95, y + .1, 0), (x, y, 0), .45, q), -s * 1.2, -.5 + q, t, swing=-.8 + 1.5 * q, blinks=())
+            else: w = t - t0 - .5; peek = ease((t - 6.1 - i * .06) / .3); k.pose('sit', (x, y, 0), lerp(-s * .12, -s * (2.5 if i > 1 else 1.5), peek), 0, t, stretch=1 - .25 * math.exp(-w * 9) * math.cos(w * 22), seed=i, look=(0, .12 * peek), blinks=(4.9,))
+        if t < 5.75: ks[0].hide()                                                                  # up he comes, looks left, right, then straight at us
+        else: x = t - 5.75; z = lerp(-.75, -.19, ease(x / .45)); lk = .55 * math.sin(max(0, x - .5) * 6) * (x < 1.55); ks[0].pose('sit', (0, .02, z), 0, 0, t, stretch=1 - .12 * math.exp(-max(0, x - .4) * 8) * math.sin(x * 20), look=(lk, -.12), blinks=(7.75,))
+        e = ease(t / 5.0); z = ease((t - 5.7) / 1.0); cam.put(lerp(lerp((0, -2.75, 1.05), (0, -3.05, 1.10), e), (0, -2.15, 1.12), z), lerp((0, .15, .34), (0, .05, .16), z), lerp((-.3, .3, .5), (0, -.1, .2), z), .012, t)
+    return f
+
 if __name__ == '__main__':
-    a = [x for x in sys.argv[1:] if not x.startswith('--')]; render_cli(a, SHOTS, lambda s: globals()['s_' + s](), FPS, FAST)
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]; render_cli(a, SHOTS, lambda s: globals()['s_' + s](), FPS, FAST, CALM, {s: 4 for s in GRASS})

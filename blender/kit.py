@@ -521,14 +521,15 @@ def blink(rig, t, times):
     k = max([max(0, 1 - abs(t - b) / .11) for b in times] + [0])
     for l in rig['lids']: l.rotation_euler.x = LID + k * (1.62 - LID)
 
-def render_cli(a, SHOTS, build, fps, fast=()):
+def render_cli(a, SHOTS, build, fps, fast=(), calm={}, samples={}):
     """SHOT OUT_DIR [first] [last] [step]. Finished frames are skipped, so it can be stopped and rerun. step 0 = automatic."""
     import sys, os, time
     draft = '--draft' in sys.argv; shot, out = a[0], a[1]; D = SHOTS[shot]; n = round(D * fps); g = lambda i, d: int(a[i]) if len(a) > i and int(a[i]) >= 0 else d
     first, last, step = g(2, 0), g(3, n - 1), g(4, 0) or (1 if shot in fast else 2); os.makedirs(out, exist_ok=True)
     todo = [i for i in sorted({*range(first, last + 1, step), last}) if not os.path.exists(f'{out}/{shot}_{i:04d}.png')]
+    if not g(4, 0): todo = [i for i in todo if not (shot in fast and i % 2 and i != last and any(a_ <= (i - 1) / fps and (i + 1) / fps <= b_ for a_, b_ in calm.get(shot, ())))]
     if not todo: return
-    s = reset((304, 540) if draft else (608, 1080), 6, fps); t0 = time.time(); fn = build(shot); print('BUILD', shot, round(time.time() - t0, 1), flush=True)
+    s = reset((304, 540) if draft else (608, 1080), samples.get(shot, 6), fps); t0 = time.time(); fn = build(shot); print('BUILD', shot, round(time.time() - t0, 1), flush=True)
     for i in todo:
         t0 = time.time(); fn(i / fps, D); s.cycles.seed = i; tmp = f'{out}/_{shot}.png'; s.render.filepath = tmp
         bpy.ops.render.render(write_still=True); os.replace(tmp, f'{out}/{shot}_{i:04d}.png'); print('FRAME', shot, i, round(time.time() - t0, 1), flush=True)

@@ -7,14 +7,16 @@ from PIL import Image, ImageDraw, ImageFont
 ep, frames, voice, out = sys.argv[1:5]; sys.argv[:] = [x for x in sys.argv if x != '--sound'] + ['--sound'] * ('--sound' in sys.argv); HERE = os.path.dirname(os.path.abspath(__file__))
 sp = importlib.util.spec_from_file_location('episode', f'{ep}/episode.py'); E = importlib.util.module_from_spec(sp); sp.loader.exec_module(E)
 FPS, SR, W, H = 24, 48000, 1080, 1920
-files = [f'{frames}/{n}_{i:04d}.png' for n, d in E.SHOTS for i in range(round(d * FPS))]
+files, kinds = [], []
+for sh in E.SHOTS:      # (shot, seconds) or (label, seconds, [(shot, frame), ...]) to reuse frames of other shots
+    src = sh[2] if len(sh) > 2 else [(sh[0], i) for i in range(round(sh[1] * FPS))]; files += [f'{frames}/{n}_{i:04d}.png' for n, i in src]; kinds += [sh[0]] * len(src)
 total = len(files) / FPS; work = out + '.work'; os.makedirs(work, exist_ok=True)
 
 # ---- narration: cut each line from the take, nudge the tempo, place it ----
 a = json.load(open(f'{voice}/align.json')); txt = ''.join(a['characters']); cs, ce = a['character_start_times_seconds'], a['character_end_times_seconds']
 lines = [l for _, l in json.load(open(f'{ep}/lines.json'))]; F = E.TEMPO; pos = 0; words = []; filt = [f'[0:a]rubberband=tempo={F},asplit={len(lines)}' + ''.join(f'[r{k}]' for k in range(len(lines)))]
 for k, (l, at) in enumerate(zip(lines, E.STARTS)):
-    i = txt.index(l, pos); pos = i + len(l); s0 = max(0, cs[i] - .04); e0 = ce[pos - 1] + .10
+    i = txt.index(l); pos = i + len(l); s0 = max(0, cs[i] - .04); e0 = ce[pos - 1] + .10
     filt.append(f'[r{k}]atrim={s0 / F:.3f}:{e0 / F:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={(e0 - s0) / F - .05:.3f}:d=0.05,adelay={int(at * 1000)}[s{k}]')
     j = i
     for w in l.split(' '): words.append((w, at + (cs[j] - s0) / F, at + (ce[j + len(w) - 1] - s0) / F, k)); j += len(w) + 1
@@ -45,6 +47,8 @@ def rattle(d):         # dry food pouring
     x = np.zeros(int(d * SR)); m = np.arange(int(.02 * SR)) / SR
     for i in rng.integers(0, len(x) - len(m), int(d * 230)): x[i:i + len(m)] += rng.uniform(.1, .5) * np.sin(2 * np.pi * rng.uniform(900, 2600) * m) * np.exp(-m / .004)
     return x * np.interp(np.arange(len(x)) / SR, (0, .4, d - .5, d), (0, 1, 1, 0))
+def rewind(d):          # tape spooling back
+    t = np.arange(int(d * SR)) / SR; f = 500 + 1500 * (t / d) + 260 * np.sin(2 * np.pi * 15 * t); p = 2 * np.pi * np.cumsum(f) / SR; return (np.sin(p) * .5 + np.sin(p * 1.51) * .3 + low(rng.normal(0, 1, len(t)), 8)) * np.clip(np.sin(2 * np.pi * 15 * t) + .8, 0, 1) * np.minimum(1, np.minimum(t, d - t) / .06)
 def crickets(d): t = np.arange(int(d * SR)) / SR; return np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 31 * t), 0, 1) * (np.sin(2 * np.pi * 1.45 * t) > .1) * np.minimum(1, np.minimum(t, d - t) / .3)
 N = lambda m: 440 * 2 ** ((m - 69) / 12); ch = E.CHORDS; beat = 60 / E.BPM
 for b in range(int(total / beat) + 1):
@@ -52,7 +56,7 @@ for b in range(int(total / beat) + 1):
     for q in (0, .5):
         put(pluck(N(c[1 + (b * 2 + int(q * 2)) % (len(c) - 1)] + 12), .6), t + q * beat, .13)
 for a_, b_, g in getattr(E, 'QUIET', ()): mix[int(a_ * SR):int(b_ * SR)] *= g
-KIND = dict(bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
+KIND = dict(rewind=(rewind, .20), bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
 for h in E.HITS:
     if h[1] == 'purr': put(purr(h[2]), h[0], .30); continue
     f, g = KIND[h[1]]; put(f(*h[2:]), h[0], g)
@@ -64,7 +68,7 @@ run(*ff, '-i', f'{work}/voice.wav', '-i', f'{work}/fx.wav', '-filter_complex',
 def font(sz, wt=900):
     f = ImageFont.truetype(f'{HERE}/Montserrat.ttf', sz); f.set_variation_by_axes([wt]); return f
 CAP, NUM, SUB, NIGHT = font(82), font(104), font(38, 800), font(40, 800)
-groups = []; cur = []
+words.sort(key=lambda x: x[1]); groups = []; cur = []
 for w_ in words:   # up to 3 words or 17 letters per caption, never across a sentence
     if cur and (len(cur) == 3 or sum(len(x[0]) + 1 for x in cur) + len(w_[0]) > 17 or cur[-1][3] != w_[3] or cur[-1][0][-1] in '.,'): groups.append(cur); cur = []
     cur.append(w_)
@@ -98,11 +102,16 @@ def between(p):
     yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]].astype('f'); wp = lambda im, f: cv2.remap(im, xx - f[..., 0] * .5, yy - f[..., 1] * .5, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype('f')
     x, y = wp(A, fw), wp(B, bw); d = np.abs(x - y).max(2, keepdims=True); m = np.clip((d - 40) / 60, 0, 1)      # where the two disagree, trust the nearer earlier frame
     return np.clip(x * (.5 + .5 * m) + y * (.5 - .5 * m), 0, 255).astype('uint8')
+def tape(im, i):        # rewind look: torn rows, colour split, scan lines
+    r = np.random.default_rng(i); o = np.array(im); o[..., 0] = np.roll(o[..., 0], 14, 1); o[..., 2] = np.roll(o[..., 2], -14, 1)
+    for _ in range(7): y = r.integers(0, H - 160); h = r.integers(20, 160); o[y:y + h] = np.roll(o[y:y + h], r.integers(-120, 120), 1)
+    o[::6] = (o[::6] * .72).astype('uint8'); return Image.fromarray(o)
 lim = float(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5][0] != '-' else 1e9
 if '--sound' in sys.argv: sys.exit(0)
 enc = subprocess.Popen(ff + ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{work}/mix.wav', '-vf', 'unsharp=5:5:0.5,noise=alls=3:allf=t', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 for i, p in enumerate(files):
     if i / FPS > lim: break
     im = Image.fromarray(load(p) if os.path.exists(p) else between(p)).resize((W, H), Image.LANCZOS)
+    if kinds[i] == 'rewind': im = tape(im, i)
     d = ImageDraw.Draw(im, 'RGBA'); hud(d, i / FPS); tag(d, i / FPS); caption(d, i / FPS); enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(out, f'{total:.2f}s', 'line ends', [round(max(x[2] for x in words if x[3] == k), 2) for k in range(len(lines))], 'missing frames', sum(not os.path.exists(p) for p in files))
