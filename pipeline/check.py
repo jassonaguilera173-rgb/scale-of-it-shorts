@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Quality, duplicate and policy gate. Usage: check.py episode_dir [episode_dir ...]
+
+Each folder holds episode.json and video.mp4. Writes check.json next to them.
+Exit code 0 only when every episode passes. Only passing episodes may be scheduled.
+"""
+import json, os, re, subprocess, sys
+from datetime import datetime, timedelta, timezone
+from common import config, load_ledger, fingerprint, frame_match, overlap, probe
+
+REVIEW_TRUE = ["facts_checked_against_sources", "watched_frames", "own_angle"]
+REVIEW_FALSE = ["realistic_real_person", "distress_or_shock_bait", "medical_legal_financial_advice", "third_party_footage_or_music"]
+
+
+def ff(path, *args):
+    return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, *args, "-f", "null", "-"], capture_output=True, text=True).stderr
+
+
+def video_checks(path, c):
+    bad, info, p = [], {}, probe(path)
+    v = next((s for s in p["streams"] if s["codec_type"] == "video"), None)
+    if not v or not any(s["codec_type"] == "audio" for s in p["streams"]):
+        return ["video or audio track is missing"], info
+    dur = info["seconds"] = round(float(p["format"]["duration"]), 2)
+    if (v["width"], v["height"]) != (1080, 1920):
+        bad.append(f"size is {v['width']}x{v['height']}, not 1080x1920")
+    if not c["seconds"][0] <= dur <= c["seconds"][1]:
+        bad.append(f"runs {dur}s, outside {c['seconds']}")
+    if os.path.getsize(path) > 100 * 1024 * 1024:
+        bad.append("file is over Buffer's 100 MB limit")
+    log = ff(path, "-vf", f"freezedetect=n=0.0005:d={c['max_freeze_s']},blackdetect=d=0.4:pix_th=0.05",
+             "-af", f"silencedetect=n=-45dB:d={min(c['max_silence_s'], c['voice_starts_by_s'])},ebur128=peak=true")
+    lufs = float(re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", log)[-1]); peak = float(re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", log)[-1])
+    info.update(lufs=lufs, true_peak=peak)
+    if not c["loudness_lufs"][0] <= lufs <= c["loudness_lufs"][1]:
+        bad.append(f"loudness {lufs} LUFS is outside {c['loudness_lufs']}")
+    if peak > c["max_true_peak_db"]:
+        bad.append(f"audio clips (true peak {peak} dB)")
+    starts = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", log)]
+    ends = [float(x) for x in re.findall(r"silence_end: (-?[\d.]+)", log)] + [dur]
+    for s, e in zip(starts, ends):
+        if s < 0.05 and e > c["voice_starts_by_s"]:
+            bad.append(f"sound only starts at {e:.1f}s")
+        elif e - s > c["max_silence_s"] and e < dur - 0.2:
+            bad.append(f"silent from {s:.1f}s to {e:.1f}s")
+    for s in re.findall(r"freeze_start: ([\d.]+)", log):
+        bad.append(f"picture stops moving at {float(s):.1f}s")
+    for s, e in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", log):
+        if float(e) < dur - 0.2:
+            bad.append(f"black screen from {float(s):.1f}s to {float(e):.1f}s")
+    return bad, info
+
+
+def text_checks(ep, c):
+    bad, title = [], ep.get("title", "")
+    if not 10 <= len(title) <= 100:
+        bad.append(f"title is {len(title)} characters (10 to 100 allowed)")
+    if len(ep.get("description", "")) < 60:
+        bad.append("description is missing or too short")
+    urls = {s.get("url") for s in ep.get("sources", []) if s.get("url", "").startswith("https://") and s.get("supports")}
+    if len(urls) < c["min_sources"]:
+        bad.append(f"needs {c['min_sources']} sources, each with an https url and the claim it supports")
+    if not ep.get("lines"):
+        bad.append("script lines are missing")
+    r = ep.get("review", {})
+    bad += [f"review: {k} must be true" for k in REVIEW_TRUE if r.get(k) is not True]
+    bad += [f"review: {k} must be false" for k in REVIEW_FALSE if r.get(k) is not False]
+    if len(r.get("whats_new", "")) < 30:
+        bad.append("review: whats_new must say what this video adds that earlier ones did not")
+    return bad
+
+
+def story_checks(ep, others, c):
+    """Every video needs its own character, setting and ending, so the channel never looks templated."""
+    bad, story = [], ep.get("story", {})
+    for k in ("character", "setting", "ending", "mechanism"):
+        if len(story.get(k, "")) < 4:
+            bad.append(f"story: {k} is missing")
+    since = (datetime.now(timezone.utc) - timedelta(days=c["ending_repeat_days"])).isoformat()
+    for o in others:
+        old = o.get("story")
+        if not old or o.get("due", "9999") < since:
+            continue
+        for k in ("character", "setting", "ending"):
+            if story.get(k) and overlap(story[k], old[k]) >= 0.6:
+                bad.append(f"story: {k} repeats '{o['title']}'")
+    return bad
+
+
+def duplicate_checks(ep, prints, others, c):
+    bad, script = [], " ".join(ep.get("lines", []))
+    for o in others:
+        name = o["title"]
+        s = overlap(ep.get("title", ""), name)
+        if s >= c["title_similarity"]:
+            bad.append(f"title is too close to '{name}' ({s:.0%})")
+        if o.get("script") and (s := overlap(script, o["script"])) >= c["script_similarity"]:
+            bad.append(f"script is too close to '{name}' ({s:.0%})")
+        if o.get("frames") and (s := frame_match(prints, o["frames"])) >= c["frame_match_share"]:
+            bad.append(f"visuals are too close to '{name}' ({s:.0%} of frames)")
+    return bad
+
+
+def main(dirs):
+    cfg = config(); c = cfg["checks"]
+    others, openings, kinds, ok = list(load_ledger(cfg)["videos"]), {}, {}, True
+    for d in dirs:
+        ep, path = json.load(open(os.path.join(d, "episode.json"))), os.path.join(d, "video.mp4")
+        bad, info = video_checks(path, c)
+        prints = fingerprint(path)
+        rest = [o for o in others if o.get("slug") != ep["slug"]]
+        bad += text_checks(ep, c) + story_checks(ep, rest, c) + duplicate_checks(ep, prints, rest, c)
+        kind = ep.get("story", {}).get("mechanism", "").lower()
+        kinds[kind] = kinds.get(kind, 0) + 1
+        if kinds[kind] > c["same_mechanism_per_run"]:
+            bad.append(f"more than {c['same_mechanism_per_run']} videos this week use '{kind}'")
+        key = " ".join(ep.get("title", "").lower().split()[:3])
+        openings[key] = openings.get(key, 0) + 1
+        if openings[key] > c["same_title_opening_per_run"]:
+            bad.append(f"too many titles this week start with '{key}'")
+        res = {"slug": ep["slug"], "pass": not bad, "problems": bad, **info, "frames": prints}
+        json.dump(res, open(os.path.join(d, "check.json"), "w"), indent=1)
+        print(("PASS " if not bad else "FAIL ") + ep["slug"], info); [print("   -", b) for b in bad]
+        ok &= not bad
+        if not bad:  # later episodes in the batch are compared with this one too
+            others.append({"slug": ep["slug"], "title": ep["title"], "script": " ".join(ep["lines"]), "frames": prints, "story": ep["story"]})
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
