@@ -14,6 +14,9 @@ It works from `config.json` and stops early when something is not ready. It neve
 
 5. Follow the format document in `config.json`. Pick `episodes_per_run` topics, using what the ranking shows. A winner earns
    more of its category with a new character, setting and ending, never a remake.
+   Before writing any script, run `python3 premise.py out/<week>/<slug> "<premise>"` for each idea and read what it lists. Drop the idea
+   if near-identical videos already did well, even when the wording differs. Each call uses one of roughly 90 to 100 searches a day that the
+   whole project shares, so allow at most 20 per run. If the allowance is used up, do not script unchecked ideas.
 6. Write `out/<week>/<slug>/episode.json` (fields below). Look up every fact on the web and save the page that supports it. Cut what has no source.
 7. Narrate with `tools/clone-narrate.py`. Keep the week under 5,500 characters: the ElevenLabs plan is about 30,000 credits a month.
    Do not buy credits or use any paid tool the person has not approved.
@@ -51,6 +54,7 @@ If the person says pause, set `live` to false. To pull a video, the person delet
   },
   "sources": [{"url": "https://...", "supports": "the claim it backs"}],
   "review": {
+    "no_popular_copy_exists": true,
     "facts_checked_against_sources": true,
     "watched_frames": true,
     "own_angle": true,

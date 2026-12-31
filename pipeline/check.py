@@ -8,7 +8,7 @@ import json, os, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
 from common import config, load_ledger, fingerprint, frame_match, overlap, probe
 
-REVIEW_TRUE = ["facts_checked_against_sources", "watched_frames", "own_angle"]
+REVIEW_TRUE = ["no_popular_copy_exists", "facts_checked_against_sources", "watched_frames", "own_angle"]
 REVIEW_FALSE = ["realistic_real_person", "distress_or_shock_bait", "medical_legal_financial_advice", "third_party_footage_or_music"]
 
 
@@ -70,6 +70,14 @@ def text_checks(ep, c):
     return bad
 
 
+def premise_checks(d):
+    """The premise must have been searched on YouTube, with no popular near-copy (see premise.py)."""
+    path = os.path.join(d, "premise.json")
+    if not os.path.exists(path):
+        return ["premise was not searched on YouTube (run premise.py)"]
+    return [f"a popular video has the same premise: '{r['title']}' ({r['views']:,} views)" for r in json.load(open(path))["copies"]]
+
+
 def story_checks(ep, others, c):
     """Every video needs its own character, setting and ending, so the channel never looks templated."""
     bad, story = [], ep.get("story", {})
@@ -109,7 +117,7 @@ def main(dirs):
         bad, info = video_checks(path, c)
         prints = fingerprint(path)
         rest = [o for o in others if o.get("slug") != ep["slug"]]
-        bad += text_checks(ep, c) + story_checks(ep, rest, c) + duplicate_checks(ep, prints, rest, c)
+        bad += text_checks(ep, c) + premise_checks(d) + story_checks(ep, rest, c) + duplicate_checks(ep, prints, rest, c)
         kind = ep.get("story", {}).get("mechanism", "").lower()
         kinds[kind] = kinds.get(kind, 0) + 1
         if kinds[kind] > c["same_mechanism_per_run"]:
