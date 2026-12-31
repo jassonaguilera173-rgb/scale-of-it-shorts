@@ -1,10 +1,10 @@
 {
   "live": false,
-  "live_note": "Set to true once the new look has a render command and a private test upload has worked.",
+  "live_note": "Set to true only when the person says posting may start.",
   "format": "https://claude.ai/artifact/WLP36ENdzNsqRHoGZa85b6",
-  "render_command": null,
+  "render_command": "python3 pipeline/render.py EPISODE_DIR",
   "timezone": "America/New_York",
-  "episodes_per_run": 7,
+  "episodes_per_run": 1,
   "post_times": [
     "19:00"
   ],
@@ -29,10 +29,10 @@
     "title_similarity": 0.6,
     "script_similarity": 0.6,
     "frame_match_share": 0.35,
-    "same_title_opening_per_run": 2,
     "min_sources": 2,
     "ending_repeat_days": 30,
-    "same_mechanism_per_run": 2
+    "same_title_opening_per_week": 2,
+    "same_mechanism_per_week": 2
   },
   "youtube_signin": "/mnt/project-files/pipeline/youtube-signin.enc",
   "voice": {

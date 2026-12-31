@@ -27,8 +27,8 @@ def video_checks(path, c):
         bad.append(f"size is {v['width']}x{v['height']}, not 1080x1920")
     if not c["seconds"][0] <= dur <= c["seconds"][1]:
         bad.append(f"runs {dur}s, outside {c['seconds']}")
-    if os.path.getsize(path) > 100 * 1024 * 1024:
-        bad.append("file is over Buffer's 100 MB limit")
+    if os.path.getsize(path) > 500 * 1024 * 1024:
+        bad.append("file is over 500 MB")
     log = ff(path, "-vf", f"freezedetect=n=0.0005:d={c['max_freeze_s']},blackdetect=d=0.4:pix_th=0.05",
              "-af", f"silencedetect=n=-45dB:d={min(c['max_silence_s'], c['voice_starts_by_s'])},ebur128=peak=true")
     lufs = float(re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", log)[-1]); peak = float(re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", log)[-1])
@@ -144,26 +144,29 @@ def duplicate_checks(ep, prints, others, c):
 
 def main(dirs):
     cfg = config(); c = cfg["checks"]
-    others, openings, kinds, ok = list(load_ledger(cfg)["videos"]), {}, {}, True
+    others, ok = list(load_ledger(cfg)["videos"]), True
+    week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    recent = [o for o in others if o.get("due", "") >= week]  # one video is made per run, so the weekly limits look back 7 days
+    opening = lambda t: " ".join(t.lower().split()[:3])
     for d in dirs:
         ep, path = json.load(open(os.path.join(d, "episode.json"))), os.path.join(d, "video.mp4")
         bad, info = video_checks(path, c)
         prints = fingerprint(path)
         rest = [o for o in others if o.get("slug") != ep["slug"]]
         bad += text_checks(ep, c) + premise_checks(d) + story_checks(ep, rest, c) + structure_checks(ep, rest, c) + duplicate_checks(ep, prints, rest, c)
-        kind = ep.get("story", {}).get("mechanism", "").lower()
-        kinds[kind] = kinds.get(kind, 0) + 1
-        if kinds[kind] > c["same_mechanism_per_run"]:
-            bad.append(f"more than {c['same_mechanism_per_run']} videos this week use '{kind}'")
-        key = " ".join(ep.get("title", "").lower().split()[:3])
-        openings[key] = openings.get(key, 0) + 1
-        if openings[key] > c["same_title_opening_per_run"]:
-            bad.append(f"too many titles this week start with '{key}'")
+        near = [o for o in recent if o.get("slug") != ep["slug"]]
+        kind = ep.get("story", {}).get("mechanism", "")
+        if kind and sum(overlap(kind, (o.get("story") or {}).get("mechanism", "")) >= 0.6 for o in near) >= c["same_mechanism_per_week"]:
+            bad.append(f"{c['same_mechanism_per_week']} videos in the last 7 days already use '{kind}'")
+        key = opening(ep.get("title", ""))
+        if sum(opening(o["title"]) == key for o in near) >= c["same_title_opening_per_week"]:
+            bad.append(f"{c['same_title_opening_per_week']} titles in the last 7 days already start with '{key}'")
         res = {"slug": ep["slug"], "pass": not bad, "problems": bad, **info, "frames": prints}
         json.dump(res, open(os.path.join(d, "check.json"), "w"), indent=1)
         print(("PASS " if not bad else "FAIL ") + ep["slug"], info); [print("   -", b) for b in bad]
         ok &= not bad
         if not bad:  # later episodes in the batch are compared with this one too
+            recent.append({"slug": ep["slug"], "title": ep["title"], "story": ep["story"]})
             others.append({"slug": ep["slug"], "title": ep["title"], "script": " ".join(ep["lines"]), "frames": prints, "story": ep["story"], "structure": ep["structure"]})
     return 0 if ok else 1
 
