@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 from common import config, load_ledger, fingerprint, frame_match, overlap, probe
 
 REVIEW_TRUE = ["no_popular_copy_exists", "facts_checked_against_sources", "watched_frames", "own_angle"]
-REVIEW_FALSE = ["realistic_real_person", "distress_or_shock_bait", "medical_legal_financial_advice", "third_party_footage_or_music"]
+REVIEW_FALSE = ["realistic_real_person", "needs_ai_label", "distress_or_shock_bait", "medical_legal_financial_advice", "third_party_footage_or_music"]
 
 
 def ff(path, *args):

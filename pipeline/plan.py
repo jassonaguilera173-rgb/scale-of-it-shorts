@@ -55,7 +55,8 @@ def main(argv):
     for (d, ep, video), t in zip(ready, times):
         src = "\n".join(f"- {s['url']}" for s in ep["sources"])
         # a scheduled video must be uploaded as private; YouTube makes it public at publishAt
-        status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+        # AI label off, as the owner asked on 2026-12-31. check.py stops any video that YouTube would require it on.
+        status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False}
         if now_:
             status["privacyStatus"] = "public"
         elif not private:

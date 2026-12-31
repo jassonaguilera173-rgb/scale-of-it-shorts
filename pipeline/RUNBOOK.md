@@ -49,6 +49,10 @@ It works from `config.json` and stops early when something is not ready. It neve
 14. Copy the folder without `frames/` to `/mnt/project-files/pipeline/posted/<slug>/` and remove it from `ready/` if it came from there. Send the person one short message: what is scheduled and when,
     the best recent video, and anything dropped.
 
+The AI-content label is off, as the person asked. YouTube does not require it for clearly unrealistic animation or a clone of one's own voice
+(https://support.google.com/youtube/answer/14328491). It does for realistic altered or AI-made scenes, people or events. If a video has any,
+set `needs_ai_label` to true: the check then fails. Hold that video and ask the person; never post it unlabelled.
+
 If the person says pause, set `live` to false. To pull a video, the person deletes it in YouTube Studio: the sign-in can upload and view, not delete.
 
 ## episode.json
@@ -79,6 +83,7 @@ If the person says pause, set `live` to false. To pull a video, the person delet
     "watched_frames": true,
     "own_angle": true,
     "realistic_real_person": false,
+    "needs_ai_label": false,
     "distress_or_shock_bait": false,
     "medical_legal_financial_advice": false,
     "third_party_footage_or_music": false,
