@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Turn checked episodes into scheduled YouTube uploads.
 
-Usage: plan.py scheduled.json episode_dir [...] [--private-test]
+Usage: plan.py scheduled.json episode_dir [...] [--private-test | --post-now]
 scheduled.json: the output of youtube.py scheduled.
+--post-now makes the video public as soon as it is uploaded, even when live is false. Only for a video the person asked to post now.
 Writes upload.json into each episode folder that may be posted and prints its path, title and time.
 """
 import json, os, sys
@@ -30,10 +31,12 @@ def slots(cfg, now, taken, n):
 
 
 def main(argv):
-    private = "--private-test" in argv
-    argv = [a for a in argv if a != "--private-test"]
+    private, now_ = "--private-test" in argv, "--post-now" in argv
+    argv = [a for a in argv if not a.startswith("--")]
     cfg, posts, dirs = config(), json.load(open(argv[0])), argv[1:]
-    if not cfg["live"] and not private:
+    if private and now_:
+        sys.exit("choose --private-test or --post-now, not both")
+    if not cfg["live"] and not private and not now_:
         sys.exit("config.json has live: false, so nothing may be scheduled publicly")
     done = {v.get("slug") for v in load_ledger(cfg)["videos"]}
     taken = [datetime.fromisoformat(p["dueAt"].replace("Z", "+00:00")) for p in posts if p.get("dueAt") and p["status"] in ("scheduled", "public")]
@@ -48,12 +51,14 @@ def main(argv):
         else:
             ready.append((d, ep, video))
     now = datetime.now(ZoneInfo("UTC"))
-    times = [now] * len(ready) if private else slots(cfg, now, taken, len(ready))
+    times = [now] * len(ready) if private or now_ else slots(cfg, now, taken, len(ready))
     for (d, ep, video), t in zip(ready, times):
         src = "\n".join(f"- {s['url']}" for s in ep["sources"])
         # a scheduled video must be uploaded as private; YouTube makes it public at publishAt
         status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
-        if not private:
+        if now_:
+            status["privacyStatus"] = "public"
+        elif not private:
             status["publishAt"] = t.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
         out = {"file": os.path.abspath(video), "notify": not private, "video": {
             "snippet": {"title": ep["title"], "description": f"{ep['description']}\n\nSources:\n{src}",
@@ -61,7 +66,7 @@ def main(argv):
         path = os.path.join(d, "upload.json")
         with open(path, "w") as f:
             json.dump(out, f, indent=1)
-        print(path, "|", ep["title"], "|", "private test" if private else t.isoformat(timespec="minutes"))
+        print(path, "|", ep["title"], "|", "private test" if private else "public now" if now_ else t.isoformat(timespec="minutes"))
 
 
 if __name__ == "__main__":

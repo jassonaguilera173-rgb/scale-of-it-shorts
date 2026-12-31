@@ -98,7 +98,7 @@ def get(path, h):
 
 def whoami(h=None):
     ids = [(c["id"], c["snippet"]["title"]) for c in get("channels?part=snippet&mine=true", h or auth()).get("items", [])]
-    print("Channel:", ids)
+    print("Channel:", ids, file=sys.stderr)
     if [i for i, _ in ids] != [config()["youtube_channel_id"]]:
         sys.exit("this sign-in is for a different channel than config.json names; nothing will be uploaded")
 
