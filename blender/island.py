@@ -156,10 +156,10 @@ def map_set():
     w = mat('ink', '#1d2a3a', .6); wh = mat('inkw', '#ffffff', .5, emit=.25); text('JAVA', .30, (*MX(110.6, -5.1), .06), wh, (0, 0, 0)); text('AUSTRALIA', .22, (*MX(118.3, -25.8), .12), wh, (0, 0, 0)); g = ship(False); T_ = [g] + [inst(g, (0, 0, 0)) for _ in range(3)]; return T_
 def s_lost():
     """Four toy ships wait off Java. Three go under, one by one."""
-    T_ = map_set(); x, y = MX(112.9, -9.6); L = [(x, y), (x - .55, y - .50), (x + .62, y - .42), (x + .10, y - .92)]; r = .034; R = mat('ring', '#ffffff', .5, emit=.5); rings = [_torus(.20, .012, (a, b, .01), R) for a, b in L[1:]]; cam = Cam(36, 5); M = empty(); big = mat('spot', '#ffd21f', .4, emit=.8); sp = _torus(.55, .018, (x, y, .01), big)
+    T_ = map_set(); x, y = MX(112.9, -9.6); L = [(x, y), (x - .40, y - .58), (x + .44, y - .30), (x + .08, y - .78)]; r = .023; R = mat('ring', '#ffffff', .5, emit=.5); rings = [_torus(.20, .012, (a, b, .01), R) for a, b in L[1:]]; cam = Cam(36, 5); M = empty(); big = mat('spot', '#ffd21f', .4, emit=.8); sp = _torus(.55, .018, (x, y, .01), big)
     def f(t, D_):
         for i, (s, (a, b)) in enumerate(zip(T_, L)):
-            k = ease((t - (3.2 + (i - 1) * .85)) / .9) if i else 0; s.scale = (r * 1.25,) * 3 if not i else (r,) * 3; s.location = (a, b, .045 + .012 * math.sin(t * 2.4 + i) - .30 * k); s.rotation_euler = (.05 * math.sin(t * 2 + i), -1.0 * k, -2.3 + .15 * i)
+            k = ease((t - (3.2 + (i - 1) * .85)) / .9) if i else 0; s.scale = (r * 1.25,) * 3 if not i else (r if k < .97 else .0001,) * 3; s.location = (a, b, .045 + .012 * math.sin(t * 2.4 + i) - .30 * k); s.rotation_euler = (.05 * math.sin(t * 2 + i), -1.0 * k, -2.3 + .15 * i)
         for i, o in enumerate(rings): k = (t - (3.5 + i * .85)) / .9; o.hide_render = not 0 < k < 1; o.scale = (max(.01, 2.2 * k),) * 2 + (max(.01, 1 - k),)
         k = ease((t - .1) / .4); sp.scale = (k * (1 + .06 * math.sin(t * 6)),) * 2 + (1,); sp.hide_render = t > 2.4; e = ease(t / 2.6); e2 = ease((t - 2.6) / 1.4); cam.put(lerp(lerp((x + .3, y - 3.2, 4.2), (x + .2, y - 1.9, 1.5), e), (x + .05, y - 2.35, 2.0), e2), lerp((x, y + .55, 0), (x, y - .42, 0), max(.35 * e, e2)), (x, y - .3, 0), .01, t)
     return f
