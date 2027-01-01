@@ -211,7 +211,7 @@ def s_canal():
     def f(t, D):
         v = 9.5 * t; mp.inputs['Location'].default_value = (0, v * .11, 0); b.location = (-1.6 + .3 * math.sin(t * 2), 44 - v, .25 + .1 * math.sin(t * 6)); b.rotation_euler = (.04 * math.sin(t * 5), .06 * math.sin(t * 4), .15 * math.sin(t * 2.2)); br.location = (2.6, 74 - v, .2); br.rotation_euler.z = .06 * math.sin(t)
         run(p, t, 5, .0); p['arms'][0].rotation_euler = (1.2 + .8 * math.sin(t * 13), -.5, 0); p['arms'][1].rotation_euler = (1.2 - .8 * math.sin(t * 13), .5, 0)
-        for i, o in enumerate(fo): o.location = (-6.5 + (i * 5.3) % 13, 4 + (i * 9.7 - v * 1.1) % 95, .04)
+        for i, o in enumerate(fo): o.location = (-6.5 + (i * 5.3) % 13, 4 + (i * 9.7 - v * 1.1) % 95, .04); o.scale = (.001,) * 3 if o.location.y < 44 - v else (1, 1, 1)
         cam.put((-3.5 + .5 * t, 30 - 8.6 * t, 3.9), (-.6, 60 - 8.6 * t, 1.2), None, .15, t * 3)
     return f
 

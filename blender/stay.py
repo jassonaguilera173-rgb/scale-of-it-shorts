@@ -6,7 +6,7 @@ from kit2 import *
 from kit2 import _ss, _mix
 FPS = 24
 SHOTS = {'city': 6.15, 'word': 2.0, 'ship': 4.15, 'years': 2.85, 'tele': 3.0, 'dog1': 2.0, 'fly': 2.65, 'dog2': 1.9, 'moon': 3.05, 'dog3': 2.0, 'grow': 3.55, 'girl': 4.8, 'kind': 3.1, 'up': 1.7, 'walk': 2.2, 'outro': 4.8}
-FAST = {'up'}
+FAST = {'up', 'grow', 'fly', 'girl', 'walk'}
 DAY, GOLD, NIGHT = ('#1f6fd6', '#6fb3f0', '#dcefff'), ('#4f86d0', '#ffc98a', '#ffe3b8'), ('#050a1e', '#0e1c44', '#24386e')
 H_ = .62                                                   # the dog's sitting height in metres
 SEA = -6.3
@@ -66,7 +66,7 @@ def moon(W, loc, r, e=.95, seed=3):
 
 # ---------- shots ----------
 def s_city():
-    sky(*DAY, .95); day(4.8); W, d = dogset(); d['root'].location.z = .09 * W.k; plaza(W); towers(W); C = [Copies(carm(c)) for c in ('#e0452e', '#f4c430', '#3f8fd0', '#f4f4f2', '#3fa86a')]; R = random.Random(4); I = []
+    sky(*DAY, .95); sun((.86, 0, .10), 5.0, '#fff0d0', .012); W, d = dogset(); d['root'].location.z = .09 * W.k; plaza(W); towers(W); C = [Copies(carm(c)) for c in ('#e0452e', '#f4c430', '#3f8fd0', '#f4f4f2', '#3fa86a')]; R = random.Random(4); I = []
     for i in range(26): s = 1 if i % 2 else -1; I.append((W.add(C[i % 5].add((0, 0, 0), pi if s > 0 else 0)), s, 4.3 + 0 * (i % 3), (i // 2) * 11 + R.uniform(-1.5, 1.5), 9))
     P = []
     for i in range(8): p = person(('#c98a62', '#7a4a2c', '#f0c9a4', '#e0a987')[i % 4], ('#2a1710', '#8a4a20', '#d9a640')[i % 3], ('#d8433b', '#3f7fd0', '#58a65c', '#f0a030')[i % 4], '#33405a', 'happy', long_hair=bool(i % 2), scale=1.32); W.add(p['root']); P.append((p, 1 if i % 2 else -1, R.uniform(0, 6)))

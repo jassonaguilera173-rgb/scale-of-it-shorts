@@ -216,7 +216,7 @@ def s_pick():
     light(); W = World(7.6); k = kitten(density=1.1); W.add(*(lambda f: [f[0], *f[1]])(field(trees=70, tr=(60, 230)))); z = zoe('wow'); hp = empty((0, -.275, -.112), k['head'], 'hang'); z['root'].parent = hp; s = .93 * W.k * 1.0; z['root'].scale = (s,) * 3; z['root'].location = (0, -.015, -.95 * s); z['root'].rotation_euler.z = pi; cam = Cam(30)
     for q in (1, -1): tube([(q * .012, .004, .004), (q * .008, -.012, -.004), (0, -.014, -.008)], .004, mat('cloth', '#2f9e8f', .8), hp)
     def f(t, D):
-        e = ease(t / 1.5); k['root'].rotation_euler.x = .30 * (1 - e); k['head'].location = (0, -.06 - .42 * (1 - e), .93 - .44 * (1 - e)); k['head'].rotation_euler = (.28 * (1 - e) - .04 * e, .06 * math.sin(t * 1.8) * e, .16 * math.sin(t * 1.5) * e); hp.rotation_euler = (-.28 * (1 - e) + .10 * math.sin(t * 3.2), .25 * math.sin(t * 2.6), 0); dangle(z, t); z['head'].rotation_euler = (.1, 0, .5 * math.sin(t * 2.2)); k['tail'].rotation_euler.z = .3 * math.sin(t * 2.5); blink(k, t, [1.7, 3.6]); c = ease(t / 2.6); cam.put(lerp((.28, -1.25, .30), (.16, -1.75, .84), c), lerp((0, -.3, .36), (0, 0, .78), c), None, .008, t)
+        e = ease(t / 1.5); k['root'].rotation_euler.x = .30 * (1 - e); k['head'].location = (0, -.06 - .42 * (1 - e), .93 - .44 * (1 - e)); k['head'].rotation_euler = (.28 * (1 - e) - .04 * e, .06 * math.sin(t * 1.8) * e, .16 * math.sin(t * 1.5) * e); hp.rotation_euler = (-.28 * (1 - e) + .10 * math.sin(t * 3.2), .25 * math.sin(t * 2.6), 0); dangle(z, t); z['head'].rotation_euler = (.1, 0, .5 * math.sin(t * 2.2)); k['tail'].rotation_euler.z = .3 * math.sin(t * 2.5); blink(k, t, [1.7, 3.6]); c = ease(t / 2.6); cam.put(lerp((.62, -2.15, .28), (.16, -1.75, .84), c), lerp((0, -.15, .46), (0, 0, .78), c), None, .008, t)
     return f
 
 def s_cuddle():
@@ -228,7 +228,7 @@ def s_cuddle():
         for l in k['lids']: l.rotation_euler.x = LID + (1.6 - LID) * c
         k['root'].scale.z = 1 + .01 * math.sin(t * 5); k['tail'].rotation_euler.z = .2 * math.sin(t * 2); z['head'].rotation_euler = (.15, .12 * math.sin(t * 2), .1 * math.sin(t * 1.3)); w = ease((t - 1.2) / .5); [setattr(a, 'rotation_euler', (.3, -s * (.5 + .95 * w + .05 * math.sin(t * 5)), 0)) for a, s in zip(z['arms'], (1, -1))]
         for i, h in enumerate(H): q = (t - .9 - i * .42) / 1.6; h.location = (.36 * math.sin(i * 2.4 + 1) + .03 * math.sin(t * 4 + i), -.35, .75 + .55 * q); h.scale = (max(.001, .62 * ease(q * 4) * (1 - ease((q - .7) / .3))),) * 3 if 0 < q < 1 else (.001,) * 3
-        q = ease(t / D); cam.put(lerp((.10, -1.15, .22), (.14, -1.9, .46), q), lerp((0, -.2, .24), (0, 0, .58), q), None, .006, t)
+        q = ease(t / D); cam.put(lerp((.10, -1.15, .22), (.14, -1.9, .46), q), lerp((0, -.2, .05), (0, 0, .29), q), None, .006, t)
     return f
 
 def s_small():
