@@ -15,7 +15,7 @@ HITS = [(0, 'boom'), (0, 'hum', 6.3), (3.30, 'knock'), (3.52, 'knock'), (3.74, '
         (T['float'] + .8, 'whoosh', 1.5), (T['core'] + .05, 'pop', 300), (T['core'] + .1, 'boom'), (T['knock'] + .60, 'knock'), (T['knock'] + .94, 'knock'), (T['knock'] + 1.42, 'ding'), (T['older'], 'boom'), (T['older'] + .05, 'whoosh', .5), (T['stairs'] + .9, 'pop', 340), (T['cta'] + .3, 'pop', 260), (END - .45, 'click'), (END - .42, 'ding', 784)]
 def counter(t):
     u = lambda a, b, k: a + (b - a) * ease(k); ft = lambda v: f'{int(round(v, -2)):,} FT'; mi = lambda v: f'{int(round(v, -1)):,} MILES'
-    if t < T['lobby']: return ('DEPTH', '3,959 MILES', 'CENTER OF THE EARTH')
+    if t < T['lobby']: return ('CENTER OF THE EARTH', '3,959 MILES', None)
     if t < T['button']: return ('ONE WEEK AGO', '0 FT', None)
     if t < T['subway']: return ('MONDAY', '0 FT', None)
     if t < T['drill']: return ('1 MINUTE', ft(u(300, 2073, (t - T['subway']) / 3.4)), None)
@@ -23,6 +23,6 @@ def counter(t):
     if t < T['crust']: return ('20 MINUTES', '356 F', 'OUTSIDE THE WALLS')
     if t < T['metal']: return ('1 HOUR', '24 MILES', None)
     if t < T['float']: return ('DAY 4', mi(u(1900, 2260, (t - T['metal']) / 6)), 'LIQUID METAL')
-    if t < T['knock']: return ('DAY 7', f'{int(u(3900, 3959, (t - T["float"]) / 4)):,} MILES', 'YOUR WEIGHT: ZERO' if t > T['float'] + 1.6 else None)
+    if t < T['knock']: return ('DAY 7', f'{int(u(3900, 3959, (t - T["float"]) / 4)):,} MILES', None) if t < T['core'] else ('YOUR WEIGHT', 'ZERO', None)
     if t < T['stairs']: return ('DAY 7', '3,959 MILES', None)
     return None
