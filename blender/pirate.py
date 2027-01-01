@@ -229,7 +229,7 @@ def s_clunk():
         cam.put(lerp((.2, -2.3, 2.1), (0, -2.0, 1.8), ease(t / D)), (0, -.05, -.10), None, .003 + .04 * math.exp(-abs(t - .16) * 9) * (t > .16), t * 5)
     return f
 def pile(loc, n=70, r=.36, h=.34, seed=1):
-    R = random.Random(seed); gd = mat('chg', '#ffc22e', .3, .5, emit=.15); g = empty(loc); lathe([(0, h), (r * .35, h * .75), (r * .75, h * .3), (r, 0)], gd, parent=g, seg=32); C_ = Copies(coin()); [setattr(C_.add((q * math.cos(a), q * math.sin(a), h * (1 - q / r) ** .9 + .015), 0, 1, g), 'rotation_euler', (R.uniform(-.7, .7), R.uniform(-.7, .7), 0)) for q, a in [(r * 1.1 * math.sqrt(R.random()), R.uniform(0, 6.28)) for _ in range(n)]]; return g
+    R = random.Random(seed); gd = mat('chg', '#ffc22e', .3, .5, emit=.15); g = empty(loc); lathe([(0, h), (r * .35, h * .75), (r * .75, h * .3), (r, 0)], gd, parent=g, seg=32); C_ = Copies(coin()); [setattr(C_.add((q * math.cos(a), q * math.sin(a), h * max(0, 1 - q / r) ** .9 + .015), 0, 1, g), 'rotation_euler', (R.uniform(-.7, .7), R.uniform(-.7, .7), 0)) for q, a in [(r * 1.1 * math.sqrt(R.random()), R.uniform(0, 6.28)) for _ in range(n)]]; return g
 def s_split():
     """Fifty-fifty."""
     beach((), n=(70, 60)); p, k_ = bones('happy'), kid('happy'); g, l = chest((.02, .55, 0), .85, None, False); l.rotation_euler.x = -1.9; A, B = pile((-.55, -.12, .0), seed=1), pile((.55, -.12, .0), seed=2); tx = [text('50', .24, (x, -.50, .03), mat('mred', '#ff3a2e', .6, emit=.6), rot=(pi / 2 - .5, 0, 0), depth=.02) for x in (-.55, .55)]; cn = coin(.07); cam = Cam(33)
