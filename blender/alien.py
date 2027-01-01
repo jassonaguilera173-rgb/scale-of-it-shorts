@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit3 import *
 from kit3 import _ss, _mix, _torus
 FPS = 24
-SHOTS = {'scream': 2.6, 'trex': 2.2, 'far': 2.35, 'light': 3.25, 'look': 1.1, 'city': 1.3, 'sees': 1.4, 'named': 1.5, 'show': 1.8, 'spots': 1.8, 'rock': 3.2, 'radio': 1.3, 'wave': 4.9, 'dish': 3.8, 'lab': 2.0, 'play': 1.7, 'pigeon': 3.7, 'birds': 2.3, 'family': 3.6, 'cta': 4.4}
+SHOTS = {'scream': 2.6, 'trex': 2.2, 'far': 2.35, 'light': 3.25, 'look': 1.1, 'city': 1.3, 'sees': 1.4, 'named': 1.5, 'show': 1.8, 'spots': 1.8, 'rock': 3.2, 'radio': 1.3, 'wave': 4.9, 'dish': 3.8, 'lab': 2.0, 'play': 1.7, 'pigeon': 3.4, 'birds': 2.3, 'family': 3.4, 'cta': 4.4}
 FAST = {'scream', 'light', 'rock', 'radio', 'wave', 'spots', 'play'}
 
 # ---------- characters ----------
@@ -28,7 +28,7 @@ class Alien:
     def arm(s, i, up=0, out=.15, bend=.2): q = 1 if i == 0 else -1; s.arms[i].rotation_euler = (-up, -q * out, 0); s.el[i].rotation_euler = (-bend, 0, 0)
     def live(s, t, look=(0, 0), blinks=(), big=1.0, j=0):
         k = max([max(0, 1 - abs(t - b) / .1) for b in blinks] + [0])
-        for e, l, q in zip(s.eyes, s.lids, (1, -1)): e.location = (.040 * look[0], .010 * abs(look[0]), .040 * look[1]); e.scale = (big,) * 3; l.hide_render = k < .1; l.scale = (1, 1, max(.05, k)); l.location.z = .14 * (1 - k)
+        for e, l, q in zip(s.eyes, s.lids, (1, -1)): e.location = (.040 * look[0], .010 * abs(look[0]), .040 * look[1]); e.scale = (big, 1, big); l.hide_render = k < .1; l.scale = (1, 1, max(.05, k)); l.location.z = .14 * (1 - k)
         for a, q in zip(s.ant, (1, -1)): a.rotation_euler = (.12 * math.sin(t * 5 + q) + .15 * j * math.sin(t * 40), .10 * math.sin(t * 4 + q * 2), 0)
     def yelling(s, t): o = .45 + .55 * abs(math.sin(t * 13)); s.mouth('yell', o); s.head.rotation_euler.x = .10 * math.sin(t * 13)
     def hand(s, i): bpy.context.view_layer.update(); return s.el[i].matrix_world @ Vector((0, -.02, -.22))
@@ -81,10 +81,10 @@ def balcony(front=True):
     for i in range(44): x, y = R.uniform(-130, 130), R.uniform(45, 210); q = R.uniform(4, 10); hh = R.uniform(4, 34); cyl(q * .55, hh, (x, y, -25.5 + hh / 2), D[i % 4], q * .4); ball(q * .75, (x, y, -25.5 + hh), D[i % 4], seg=24); [ball(.45, (x + q * .5 * math.cos(a), y - q * .5, -25 + hh * u), lw, seg=6) for a, u in ((1.2, .3), (1.8, .5), (1.4, .75))]
 def clearing(rock=False, dusk=False):
     """Linda's forest clearing: ferns, palms, a river, a smoking volcano."""
-    sky('#2f86d6', '#8fd0ea', '#fff0c8', .95); sun((.80, 0, .65), 5, '#fff0cc', .01); m = mat('cg', '#6aa83a', .9, bump=1, bump_scale=2, vary=.35); bpy.ops.mesh.primitive_circle_add(vertices=64, radius=300, fill_type='NGON'); bpy.context.object.data.materials.append(m); R = random.Random(6); P = [Copies(palm(7, i, c)) for i, c in enumerate(('#4fa03a', '#3f8f34', '#68b844'))]; F = [Copies(fern(i, c)) for i, c in enumerate(('#3f8f34', '#5cb040'))]
-    for i in range(46): a = R.uniform(.15, pi - .15); r = R.uniform(9, 40); P[i % 3].add((r * math.cos(a), r * math.sin(a), 0), R.uniform(0, 6), R.uniform(.9, 1.7))
-    for i in range(130): a = R.uniform(0, 2 * pi); r = R.uniform(2.6, 18); y = r * math.sin(a); (abs(r * math.cos(a)) > 2.2 or y > 4) and F[i % 2].add((r * math.cos(a), y, 0), R.uniform(0, 6), R.uniform(1.0, 2.2))
-    v = mat('vol', '#7a5a4a', .95, bump=1, bump_scale=.15, vary=.3); haze(v, rgb('#cfe4ea'), .0035); lathe([(95, -2), (52, 18), (26, 42), (13, 62), (9, 60), (0, 55)], v, (-48, 190, 0)); s = soft('#f2ece4', .8, .35); [nosh(ball(6 + 2.4 * i, (-48 + 5 * i, 190, 64 + 9 * i), s, seg=24)) for i in range(6)]
+    sky('#2f86d6', '#8fd0ea', '#fff0c8', .95); sun((.80, 0, .65), 5, '#fff0cc', .01); m = mat('cg', '#6aa83a', .9, bump=1, bump_scale=2, vary=.35); bpy.ops.mesh.primitive_circle_add(vertices=64, radius=300, fill_type='NGON'); bpy.context.object.data.materials.append(m); R = random.Random(6); P = [palm(7, i, c) for i, c in enumerate(('#4fa03a', '#3f8f34', '#68b844'))]; F = [fern(i, c) for i, c in enumerate(('#3f8f34', '#5cb040'))]
+    for i in range(46): a = R.uniform(.15, pi - .15); r = R.uniform(9, 40); inst(P[i % 3], (r * math.cos(a), r * math.sin(a), 0), R.uniform(0, 6), R.uniform(.9, 1.7))
+    for i in range(130): a = R.uniform(0, 2 * pi); r = R.uniform(2.6, 18); y = r * math.sin(a); (abs(r * math.cos(a)) > 2.2 or y > 4) and inst(F[i % 2], (r * math.cos(a), y, 0), R.uniform(0, 6), R.uniform(1.0, 2.2))
+    v = mat('vol', '#7a5a4a', .95, bump=1, bump_scale=.15, vary=.3); haze(v, rgb('#cfe4ea'), .0035); lathe([(56, -2), (30, 12), (15, 27), (7.5, 40), (5, 38.5), (0, 35)], v, (-24, 190, 0)); s = soft('#f2ece4', .8, .35); [nosh(ball(4 + 1.5 * i, (-24 + 3.4 * i, 190, 42 + 6 * i), s, seg=24)) for i in range(6)]
 class Scope:
     """Round telescope view fixed to the camera."""
     def __init__(s, cam): d = .5; K = bpy.data.materials.new('mask'); K.use_nodes = True; nt = K.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (.004, .002, .012, 1); nt.links.new(e.outputs[0], o.inputs[0]); w = d * 36 / cam.o.data.lens * .5 * .5625; r = lathe([(w * .97, 0), (w * 6, 0)], K, (0, 0, -d), cam.o, 96); q = _torus(w * .97, w * .022, (0, 0, -d + .001), mat('rimb', '#ffb02e', .3, .5, emit=.9), cam.o); [nosh(x) for x in (r, q)]; c = mat('crs', '#ffb02e', .4, emit=1.2); [nosh(box(z, l, c, parent=cam.o)) for z, l in (((w * .16, w * .008, .0005), (w * .86, 0, -d + .002)), ((w * .16, w * .008, .0005), (-w * .86, 0, -d + .002)), ((w * .008, w * .16, .0005), (0, w * .86, -d + .002)), ((w * .008, w * .16, .0005), (0, -w * .86, -d + .002)))]
@@ -130,7 +130,7 @@ def s_light():
     return f
 def s_wave():
     """Same journey, now as radio rings with his voice in them."""
-    voyage(); m = mat('rw', '#5fe8ff', .4, emit=7); R_ = [_torus(1, .035, (0, 0, 0), m, None, (pi / 2, 0, 0)) for _ in range(7)]; w = mat('wt', '#ffffff', .4, emit=4); tx = text('LINDA!!!', .62, (0, 0, 0), w, (pi / 2, 0, 0), None, .03); cam = Cam(25)
+    voyage(); m = mat('rw', '#5fe8ff', .4, emit=7); R_ = [_torus(1, .014, (0, 0, 0), m, None, (pi / 2, 0, 0)) for _ in range(7)]; w = mat('wt', '#ffffff', .4, emit=4); tx = text('LINDA!!!', .62, (0, 0, 0), w, (pi / 2, 0, 0), None, .03); cam = Cam(25)
     def f(t, D):
         y = 185 * (.04 + .9 * ease(t / D * .8 + .1)); tx.location = (.0, y + .2, .0); tx.rotation_euler = (pi / 2, .08 * math.sin(t * 4), 0); tx.scale = (1 + .06 * math.sin(t * 20),) * 3
         for i, o in enumerate(R_): u = (t * 1.1 + i / 7) % 1; o.location = (0, y - 5.0 * u + 1.2, 0); q = .9 + 1.5 * u; o.scale = (q, q, 1.6 * (1 - u) + .2)
@@ -186,7 +186,7 @@ def s_radio():
     """He grabs a microphone as big as his head."""
     g, T, a = duo_(); g.location = (.95, .9, 0); g.rotation_euler.z = -.3; a.root.location = (-.10, .0, 0); cb = mat('cons', '#e8e0d0', .4, coat=.5); C_ = empty((.62, -.05, 0)); box((.55, .5, .62), (0, 0, .31), cb, parent=C_, bevel=.05); [ball(.035, (-.17 + .11 * i, -.255, .48), mat('kb%d' % i, c, .3, emit=3), C_, seg=14) for i, c in enumerate(('#ff4b4b', '#ffd21f', '#4fe08a', '#5fc8ff'))]; cyl(.02, .9, (.15, .1, 1.0), mat('ant', '#c8ccd0', .2, 1), .008, C_); rl = mat('rw', '#5fe8ff', .4, emit=7); R_ = [_torus(1, .05, (0, 0, -60), rl) for _ in range(3)]; M = empty(); ball((.075, .075, .09), (0, 0, .0), mat('mic', '#3a3f4a', .5, .6, bump=1, bump_scale=70), M); cyl(.035, .20, (0, 0, -.16), mat('mich', '#ffb02e', .3, .8), parent=M); cam = Cam(38, 6)
     def f(t, D):
-        k = ease((t - .1) / .2); a.root.rotation_euler.z = .15; a.yelling(t) if t > .45 else a.mouth('flat'); a.live(t, (0, .1), (), .75, 1); a.arm(1, lerp(.3, 1.95, k), -.25, .75); a.arm(0, 1.3 + .3 * math.sin(t * 16), .7, .9); a.root.location.z = .05 * abs(math.sin(t * 15)); M.location = a.hand(1) + Vector((.02, -.02, .15)); M.rotation_euler = (.3, .25, 0); tip = C_.location + Vector((.15, .1, 1.5))
+        k = ease((t - .1) / .2); a.root.rotation_euler.z = .15; a.yelling(t) if t > .45 else a.mouth('flat'); a.live(t, (0, .1), (), .75, 1); a.arm(1, lerp(.3, 1.15, k), .05, .95); a.arm(0, 1.3 + .3 * math.sin(t * 16), .7, .9); a.root.location.z = .05 * abs(math.sin(t * 15)); M.location = a.hand(1) + Vector((.02, -.02, .15)); M.rotation_euler = (.3, .25, 0); tip = C_.location + Vector((.15, .1, 1.5))
         for i, o in enumerate(R_): u = (t * 2 + i / 3) % 1; o.location = tip if t > .45 else (0, 0, -60); o.rotation_euler = (pi / 2, 0, 0); o.scale = (.05 + .55 * u, .05 + .55 * u, .3 * (1 - u) + .01)
         cam.put(lerp((.3, -3.0, 1.15), (.15, -2.5, 1.1), ease(t / D)), (.12, 0, .98), (-.1, -.2, 1), .015, t * 3)
     return f
@@ -234,7 +234,7 @@ class Shade:
     def __init__(s): s.r = Rex(1.0); K = mat('shade', '#3a1f22', 1.0); K.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0; s.m = K
 def s_birds():
     """Same pigeon, and the shadow behind it is a Tyrannosaurus."""
-    sill(True); p = pigeon(); p['root'].location = (-.35, -.35, 0); r = Rex(1.0); q = empty((1.05, 1.47, -.05)); K = bpy.data.materials.new('shade'); K.use_nodes = True; nt = K.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); mx = nt.nodes.new('ShaderNodeMixShader'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); di = nt.nodes.new('ShaderNodeEmission'); di.inputs[0].default_value = rgb('#5a2c2a'); di.inputs[1].default_value = .55; nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(di.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); mx.inputs[0].default_value = 1
+    sill(True); p = pigeon(); p['root'].location = (-.35, -.35, 0); r = Rex(1.0); q = empty((.72, 1.47, -.05)); K = bpy.data.materials.new('shade'); K.use_nodes = True; nt = K.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); mx = nt.nodes.new('ShaderNodeMixShader'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); di = nt.nodes.new('ShaderNodeEmission'); di.inputs[0].default_value = rgb('#5a2c2a'); di.inputs[1].default_value = .55; nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(di.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); mx.inputs[0].default_value = 1
     def paint(x):
         x.visible_shadow = False
         if getattr(x.data, 'materials', None) is not None: x.data.materials.clear(); x.data.materials.append(K)
@@ -245,16 +245,16 @@ def s_birds():
     return f
 def s_family():
     """One by one, the whole row looks up."""
-    sill(); P = [pigeon(i % 3) for i in range(5)]; X = (-1.35, -.68, .0, .70, 1.38); cam = Cam(33, 9); [setattr(p['root'], 'location', (x, -.1 + .25 * (i % 2), 0)) for i, (p, x) in enumerate(zip(P, X))]; [setattr(p['root'], 'scale', (k,) * 3) for p, k in zip(P, (.95, 1.0, 1.1, .92, 1.02))]
+    sill(); P = [pigeon(i % 3) for i in range(5)]; X = (-1.06, -.54, .0, .55, 1.07); cam = Cam(33, 9); [setattr(p['root'], 'location', (x, -.1 + .25 * (i % 2), 0)) for i, (p, x) in enumerate(zip(P, X))]; [setattr(p['root'], 'scale', (k,) * 3) for p, k in zip(P, (.95, 1.0, 1.1, .92, 1.02))]
     def f(t, D):
         for i, p in enumerate(P): t0 = (.25, .85, 0, 1.05, 1.45)[i] + .1; u = ease((t - t0) / .22); p['root'].rotation_euler.z = (.35, .2, .1, -.25, -.4)[i]; pk = max(0, math.sin(t * 7 + i * 2)) ** 2 * (1 - u); p['root'].rotation_euler.x = .3 * pk; bobp(p, t * (1 - u) + t0 * u, (.15 * math.sin(i * 3), .9 * pk - .8 * u), (t0 + .5, t0 + 1.7))
         e = ease(t / D); cam.put(lerp((.1, -4.4, .75), (.0, -5.2, .55), e), lerp((0, 0, .85), (0, 0, 1.30), e), (0, -.2, .8), .008, t)
     return f
 def s_cta():
     """Back on the balcony, waiting by the phone."""
-    g, T, a = duo_(); g.location = (-.75, .8, 0); g.rotation_euler.z = .35; a.root.location = (-.05, .1, 0); ph = empty(); box((.19, .025, .34), (0, 0, 0), mat('phb', '#1a1c24', .3, coat=.6), parent=ph, bevel=.02); box((.165, .004, .30), (0, .0135, 0), mat('phs', '#7fe0ff', .3, emit=4), parent=ph); L = pt((0, 0, 0), 5, '#8fe4ff', .1); W = mat('bub', '#ffffff', .5, emit=.5); G = mat('bubg', '#35c85a', .5, emit=.4); B1, B2 = empty(), empty(); box((1.06, .02, .26), (0, 0, 0), G, parent=B1, bevel=.08); text('LINDA?', .15, (0, -.016, -.005), W, (pi / 2, 0, 0), B1, .003); box((1.22, .02, .34), (0, 0, 0), W, parent=B2, bevel=.10); K = mat('bk', '#2a2f3a', .6); text('SORRY, JUST', .115, (0, -.016, .075), K, (pi / 2, 0, 0), B2, .003); text('SAW THIS', .115, (0, -.016, -.07), K, (pi / 2, 0, 0), B2, .003); cam = Cam(36, 8)
+    g, T, a = duo_(); g.location = (-.75, .8, 0); g.rotation_euler.z = .35; a.root.location = (-.05, .1, 0); ph = empty(); box((.19, .025, .34), (0, 0, 0), mat('phb', '#1a1c24', .3, coat=.6), parent=ph, bevel=.02); box((.165, .004, .30), (0, .0135, 0), mat('phs', '#7fe0ff', .3, emit=4), parent=ph); L = pt((0, 0, 0), 5, '#8fe4ff', .1); W = mat('bub', '#ffffff', .5, emit=.5); G = mat('bubg', '#35c85a', .5, emit=.4); B1, B2 = empty(), empty(); box((1.06, .02, .26), (0, 0, 0), G, parent=B1, bevel=.08); text('LINDA?', .15, (0, -.016, -.005), W, (pi / 2, 0, 0), B1, .003); box((1.26, .02, .38), (0, 0, 0), W, parent=B2, bevel=.10); K = mat('bk', '#05060a', .9); text('SORRY, JUST', .135, (0, -.016, .075), K, (pi / 2, 0, 0), B2, .003); text('SAW THIS', .135, (0, -.016, -.07), K, (pi / 2, 0, 0), B2, .003); cam = Cam(36, 8)
     def f(t, D):
-        got = t > 2.2; k = ease((t - 2.2) / .15); a.root.rotation_euler.z = -.12; a.arm(1, 1.25, -.05, 1.15); a.arm(0, lerp(.2, 2.5 + .3 * math.sin(t * 14), k), lerp(.15, .6, k), .4); a.mouth('flat' if not got else 'yell', .6); a.head.rotation_euler = (lerp(.16, -.04, k), .05 * math.sin(t * 3), .12 * (1 - k)); a.live(t, lerp((-.3, -.8), (0, 0), k), (.8, 1.7, 3.3), lerp(1.0, 1.15, k)); a.root.location.z = .14 * abs(math.sin((t - 2.2) * 8)) * got; h = a.hand(1); ph.location = h + Vector((.02, -.02, .12)); ph.rotation_euler = (-.35, 0, .15); L.location = h + Vector((0, .12, .15)); s1 = ease((t - .25) / .2); s2 = ease((t - 2.2) / .2) * (1 + .15 * math.exp(-max(0, t - 2.35) * 6) * math.sin(t * 30)); B1.location = (.30, -.1, 1.78); B2.location = (-.16, -.12, 2.12); B1.scale = (max(.001, s1),) * 3; B2.scale = (max(.001, s2),) * 3; B1.location.z = lerp(1.78, 1.74, k); e = ease(t / D); cam.put(lerp((.1, -3.6, 1.25), (.05, -3.3, 1.25), e), (0, .1, 1.20), (0, -.2, 1), .006, t)
+        got = t > 2.2; k = ease((t - 2.2) / .15); a.root.rotation_euler.z = -.12; a.arm(1, .95, .30, .95); a.arm(0, lerp(.2, 2.5 + .3 * math.sin(t * 14), k), lerp(.15, .6, k), .4); a.mouth('flat' if not got else 'yell', .6); a.head.rotation_euler = (lerp(.16, -.04, k), .05 * math.sin(t * 3), .12 * (1 - k)); a.live(t, lerp((-.3, -.8), (0, 0), k), (.8, 1.7, 3.3), lerp(1.0, 1.15, k)); a.root.location.z = .14 * abs(math.sin((t - 2.2) * 8)) * got; h = a.hand(1); ph.location = h + Vector((.02, -.02, .12)); ph.rotation_euler = (-.35, 0, .15); L.location = h + Vector((0, .12, .15)); s1 = ease((t - .25) / .2); s2 = ease((t - 2.2) / .2) * (1 + .15 * math.exp(-max(0, t - 2.35) * 6) * math.sin(t * 30)); B1.location = (.30, -.1, 1.78); B2.location = (-.16, -.12, 2.07); B1.scale = (max(.001, s1),) * 3; B2.scale = (max(.001, s2),) * 3; B1.location.z = lerp(1.78, 1.74, k); e = ease(t / D); cam.put(lerp((.1, -3.6, 1.25), (.05, -3.3, 1.25), e), (0, .1, 1.20), (0, -.2, 1), .006, t)
     return f
 
 if __name__ == '__main__':
