@@ -529,7 +529,7 @@ def render_cli(a, SHOTS, build, fps, fast=(), calm={}, samples={}):
     todo = [i for i in sorted({*range(first, last + 1, step), last}) if not os.path.exists(f'{out}/{shot}_{i:04d}.png')]
     if not g(4, 0): todo = [i for i in todo if not (shot in fast and i % 2 and i != last and any(a_ <= (i - 1) / fps and (i + 1) / fps <= b_ for a_, b_ in calm.get(shot, ())))]
     if not todo: return
-    H = int(os.environ.get('RENDER_H', 1920)); s = reset((304, 540) if draft else (round(H * 9 / 16 / 2) * 2, H), int(os.environ.get('RENDER_SPP', 0)) or min(4, samples.get(shot, 4)), fps); t0 = time.time(); fn = build(shot); print('BUILD', shot, round(time.time() - t0, 1), flush=True)
+    H = int(os.environ.get('RENDER_H', 1080)); s = reset((304, 540) if draft else (round(H * 9 / 16 / 2) * 2, H), int(os.environ.get('RENDER_SPP', 0)) or samples.get(shot, 6), fps); t0 = time.time(); fn = build(shot); print('BUILD', shot, round(time.time() - t0, 1), flush=True)
     for i in todo:
         t0 = time.time(); fn(i / fps, D); s.cycles.seed = i; tmp = f'{out}/_{shot}.png'; s.render.filepath = tmp
         bpy.ops.render.render(write_still=True); os.replace(tmp, f'{out}/{shot}_{i:04d}.png'); print('FRAME', shot, i, round(time.time() - t0, 1), flush=True)
