@@ -6,10 +6,10 @@ pi = math.pi
 
 def hair_style(h, style, color):
     if style == 'bald': return
-    hr = mat('hair', color, .45, bump=.7, bump_scale=45, sheen=.2); cap = [((0, -.035, .20), (.176, .165, .155)), ((0, -.02, .285), (.15, .15, .06))]
+    hr = mat('hair', color, .6, bump=.7, bump_scale=45); cap = [((0, -.035, .20), (.176, .165, .155)), ((0, -.02, .285), (.15, .15, .06))]
     if style == 'short': parts = cap + [((.04, .10, .30), (.10, .05, .035)), ((-.05, .10, .305), (.09, .05, .035))]
     elif style == 'messy':
-        R = random.Random(3); parts = cap + [((R.uniform(-.13, .13), R.uniform(-.12, .13), R.uniform(.27, .33)), (.05, .05, .055)) for _ in range(12)]
+        R = random.Random(3); parts = cap + [((R.uniform(-.13, .13), R.uniform(-.12, .13), R.uniform(.27, .33)), (.040, .042, .042)) for _ in range(30)]
     elif style == 'long': parts = cap + [((0, -.10, .08), (.17, .11, .2)), ((.14, -.02, .06), (.045, .09, .2)), ((-.14, -.02, .06), (.045, .09, .2)), ((.05, .11, .30), (.10, .05, .03)), ((-.06, .10, .30), (.09, .05, .03))]
     elif style == 'bun': parts = cap + [((0, -.06, .37), (.075, .075, .065)), ((0, .09, .30), (.13, .05, .03))]
     elif style == 'curly':
@@ -31,7 +31,7 @@ def person(skin='#e0a882', hair='#3a2418', shirt='#e8b730', pants='#34507a', sho
         k = empty((0, 0, -.41), l, 'knee'); knees.append(k); tube([(0, 0, .02), (0, -.005, -.2), (0, 0, -.37)], .066, pa, k, [1, .95, .92])
         ball((.066, .125, .05), (0, .045, -.40), so, k); ball((.07, .13, .02), (0, .045, -.435), sole, k)
     body = empty((0, 0, .86), root, 'body')
-    t = blob([((0, 0, .0), (.165, .115, .10)), ((0, 0, .16), (.158, .108, .16)), ((0, 0, .36), (.185, .115, .16)), ((.14, 0, .46), (.07, .075, .06)), ((-.14, 0, .46), (.07, .075, .06)), ((0, 0, .50), (.09, .08, .05))], .013, 6, 'torso'); t.data.materials.append(sh); t.parent = body
+    t = blob([((0, 0, .0), (.165, .115, .10)), ((0, 0, .16), (.158, .108, .16)), ((0, 0, .26), (.168, .110, .17)), ((0, 0, .08), (.162, .110, .15)), ((0, 0, .36), (.185, .115, .16)), ((.14, 0, .46), (.07, .075, .06)), ((-.14, 0, .46), (.07, .075, .06)), ((0, 0, .50), (.09, .08, .05))], .013, 6, 'torso'); t.data.materials.append(sh); t.parent = body
     ball((.168, .118, .075), (0, 0, -.035), pa, body); cyl(.168, .035, (0, 0, .035), mat('belt', '#3a2a1c', .5), parent=body).scale = (1, .70, 1)
     if collar: [box((.09, .02, .05), (s * .055, .085, .545), mat('collar', collar, .7), (-.5, 0, s * -.5), body, .008) for s in (1, -1)]
     if hood: o = blob([((0, -.09, .52), (.13, .07, .08)), ((.09, -.03, .53), (.05, .07, .05)), ((-.09, -.03, .53), (.05, .07, .05))], .013, 5, 'hood'); o.data.materials.append(sh); o.parent = body; [tube([(s * .04, .10, .50), (s * .045, .122, .42), (s * .04, .125, .36)], .006, sole, body) for s in (1, -1)]
@@ -80,7 +80,7 @@ def blink_p(p, t, times):
 
 def text(s, size, loc, m, rot=(pi / 2, 0, 0), parent=None, depth=.004, align='CENTER'):
     import os
-    cu = bpy.data.curves.new('text', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.align_x = align; cu.align_y = 'CENTER'
+    cu = bpy.data.curves.new('text', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.offset = size * .028; cu.align_x = align; cu.align_y = 'CENTER'
     try: cu.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Montserrat.ttf'), check_existing=True)
     except RuntimeError: pass
     o = bpy.data.objects.new('text', cu); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; o.parent = parent; cu.materials.append(m); return o
