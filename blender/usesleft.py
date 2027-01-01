@@ -218,7 +218,7 @@ def s_sleep():
     """Upstairs: two kids asleep while the number downstairs turns to zero."""
     import kitten as S1
     from hole import NIGHT, stars
-    sky(*NIGHT, .8); stars(); g = S1.room(1.0); g.location = (0, .55, 0); wd = mat('bedw', '#b97a44', .4, vary=.2); wh = mat('linen', '#f5f1e8', .9, sheen=.5); q = mat('quilt', '#e9a22c', .9, sheen=.7, bump=.4, bump_scale=35); q2 = mat('quilt2', '#3f7fc4', .9, sheen=.7)
+    sky(*NIGHT, .8); stars(); g = S1.room(1.0); g.location = (0, .55, 0); box((8, 3.5, .1), (0, -1.35, -.16), mat('sub', '#2a1a12', .9)); wd = mat('bedw', '#b97a44', .4, vary=.2); wh = mat('linen', '#f5f1e8', .9, sheen=.5); q = mat('quilt', '#e9a22c', .9, sheen=.7, bump=.4, bump_scale=35); q2 = mat('quilt2', '#3f7fc4', .9, sheen=.7)
     box((2.0, 1.25, .22), (0, -.45, .32), wd, bevel=.02); box((.07, 1.3, .95), (-1.0, -.45, .50), wd, bevel=.03); box((1.94, 1.2, .18), (0, -.45, .50), wh, bevel=.06); kids = []
     for y, hair, skin, bow in ((-.16, '#2a1710', '#c98a62', True), (-.74, '#7a3d1a', '#d9a079', False)):
         ball((.17, .25, .075), (-.70, y, .625), wh); c = child(.95, hair=hair, skin=skin, face='happy', bow=bow); c['root'].rotation_euler = (pi / 2, 0, -pi / 2); c['root'].location = (.29, y, .68); h = c['head']; dk = mat('lash', '#1c0f0a', .6)
@@ -243,7 +243,7 @@ def s_walk():
     e = eli(); tb = empty(name='tb'); box((.34, .16, .17), (0, 0, -.13), mat('tbox', '#2f78d6', .35, coat=.4), parent=tb, bevel=.015); tube([(-.1, 0, -.05), (-.09, 0, .0), (.09, 0, .0), (.1, 0, -.05)], .012, mat('dark', '#2c3238', .5), tb)
     for s, y in ((-1, 2), (1, 8), (-1, 15), (1, 22)):
         cyl(.06, 4.6, (s * 4.75, y, 2.3), mat('pole', '#3a4148', .4, .8)); box((.8, .2, .1), (s * 4.4, y, 4.6), mat('pole', '#3a4148', .4, .8)); ball((.2, .12, .07), (s * 4.2, y, 4.53), mat('lampg', '#ffdc9a', .3, emit=14)); area((s * 4.2, y, 4.4), (s * 3.2, y, 0), .5, 420, '#ffcf8a')
-    ns = [number('2,310', (-3.0, 3.2, 2.05), .5, WN, 1.6), number('640', (3.1, 8.2, 2.15), .6, WN, 1.6)]; area((.9, -3.6, 3.0), (0, 0, 1.2), 1.4, 120, '#cfdcff'); R = area((1.4, 4.0, 3.2), (0, 0, 1.2), 1, 120, '#ffcf8a'); cam = Cam(36, 4)
+    ns = [number('2,310', (-2.3, 6.0, 2.15), .40, WN, 1.6), number('640', (1.8, 8.0, 2.0), .46, WN, 1.6)]; area((.9, -3.6, 3.0), (0, 0, 1.2), 1.4, 120, '#cfdcff'); R = area((1.4, 4.0, 3.2), (0, 0, 1.2), 1, 120, '#ffcf8a'); cam = Cam(36, 4)
     def f(t, D):
         y = 1.6 - 1.15 * t; w = 2 * pi * .95 * t; stand(e, (-.05, y, .025 * abs(math.cos(w))), .0, t); e['root'].rotation_euler.y = .03 * math.sin(w)
         for g, s in zip(e['legs'], (1, -1)): g.rotation_euler.x = s * .42 * math.sin(w)
