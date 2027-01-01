@@ -117,7 +117,7 @@ MAIN = (-1.15, 1.15, .45, .95, 1.1, 1.75)
 def scene(day=True, one=False, lit=None, fishn=4, **k):
     F = hall(day, **k); f, L = tank(lit=lit or (1.0 if day else 1.1), fishn=fishn); F.append((f, MAIN)); return F, L, (None if one else inky()), blotchy()
 def ajar(L): L[1].rotation_euler.y = -.12; L[1].location.z += .075
-def plate(s, x, z=.52, y=-.06): box((.62, .03, .20), (x, y, z), mat('pl', '#fdf6e3', .5), bevel=.02); setattr(text(s, .125, (x, y - .022, z), mat('pt', '#1b2a3a', .5)).data, 'offset', .0012)
+def plate(s, x, z=.52, y=-.06): box((.62, .03, .20), (x, y, z), mat('pl', '#fdf6e3', .5), bevel=.02); o = text(s, .125, (x, y - .022, z), mat('pt', '#1b2a3a', .5)); o.data.offset = 0; o.data.bevel_depth = .0045
 def heart(s):
     m = mat('heart', '#ff2f4a', .25, coat=.8, emit=.9); g = empty(); o = blob([((.2 * s, 0, .14 * s), (.27 * s, .2 * s, .27 * s)), ((-.2 * s, 0, .14 * s), (.27 * s, .2 * s, .27 * s)), ((0, 0, -.08 * s), (.27 * s, .18 * s, .22 * s)), ((0, 0, -.26 * s), (.14 * s, .13 * s, .2 * s))], .045 * s, 14, 'heart'); o.data.materials.append(m); o.parent = g; return g
 def blinkk(t, *b): return max([0] + [1 - abs(t - x) / .1 for x in b])
@@ -261,4 +261,4 @@ def s_cta():
         L[1].location.z = lz + .11 * h; L[1].rotation_euler.y = -.06 * h; e = ease(t / D); cam.put(lerp((.3, -2.9, 1.5), (.55, -2.35, 1.85), e), lerp((.25, .2, 1.25), (.5, .2, 1.70), e), (.5, .2, 1.5), .006, t)
     return f
 if __name__ == '__main__':
-    a = [x for x in sys.argv[1:] if not x.startswith('--')]; render_cli(a, SHOTS, lambda s: globals()['s_' + s](), FPS, FAST, {}, {})
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]; render_cli(a, SHOTS, lambda s: globals()['s_' + s](), FPS, FAST, {}, dict.fromkeys(SHOTS, 4))
