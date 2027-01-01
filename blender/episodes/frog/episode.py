@@ -17,11 +17,11 @@ HITS += [(c('sugar', .15 + .42 * i), 'pop', 320 + 40 * (i % 3)) for i in range(7
 HITS += [(c('months'), 'wind', 1.3)] + [(c('months', .05 + .16 * i), 'click') for i in range(8)] + [(c('spring', .05), 'ding', 1318), (c('spring', .2), 'ding', 1568), (c('spring', .4), 'splash', .4)] + [(c('melt', .5 + .16 * i), 'pop', 700 + 80 * (i % 4)) for i in range(8)] + [(c('heart', .20), 'knock', 1.0), (c('heart', .29), 'knock', .7), (c('heart', .62), 'knock', 1.0), (c('heart', .71), 'knock', .7), (c('how', .9), 'pop', 520), (c('how', 1.0), 'pop', 620), (c('how', 1.9), 'pop', 360)]
 HITS += [(c('brain', .1), 'zap', .5), (c('brain', .15), 'ding', 1568)] + [(c('legs', .15 + .14 * i), 'pop', 300 + 60 * (i % 2)) for i in range(5)] + [(c('hop', .05), 'whoosh', .6), (c('hop', .08), 'pop', 620), (c('moral', .1), 'ding', 1046), (c('moral', .25), 'ding', 1318), (c('moral', .4), 'ding', 1568), (c('moral', 1.3), 'pop', 720), (c('cta', .85), 'pop', 520), (c('cta', .9), 'ding', 2093), (c('cta', 2.45), 'whoosh', .6), (c('cta', 2.5), 'pop', 620)]
 def counter(t):
-    """Days frozen: up to eight months is about 240 days."""
-    L = lambda n: ('DAYS FROZEN', str(n), None)
-    if t < c('hopaway', .7): return L(240)
+    """Months frozen: up to eight, as the narration says."""
+    L = lambda n: ('MONTHS FROZEN', str(n), None)
+    if t < c('hopaway', .7): return L(8)
     if t < c('chilly'): return None
     if t < c('freeze', .3): return L(0)
-    if t < c('months'): return L(1)
-    if t < c('how'): return L(round(1 + 239 * ease((t - c('months')) / 1.15)))
+    if t < c('months'): return L(0)
+    if t < c('how'): return L(round(8 * ease((t - c('months')) / 1.15)))
     return None
