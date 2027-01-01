@@ -103,7 +103,7 @@ def s_land():
     return f
 def s_claim():
     """He points west. The sign disagrees."""
-    erin(); P = Plane('happy', spin=False); signpost((1.38, -.9, 0), [('DUBLIN', -1, '#fff6dc')], .1, 2.5); g, h = sheep(1); g.location = (1.25, -1.6, 0); cam = Cam(31, 4)
+    erin(); P = Plane('happy', spin=False); signpost((.76, -1.35, 0), [('DUBLIN', -1, '#fff6dc')], .05, 1.55); g, h = sheep(1); g.location = (1.25, -1.6, 0); cam = Cam(31, 4)
     def f(t, L):
         P.put(t, (0, 0, GZ), -pi / 2); p = P.p; u = ease((t - .35) / .3); p['root'].rotation_euler.z = pi + .55; p['head'].rotation_euler = (.0, .07 * math.sin(t * 5), .65); arm(p, 1, lerp(1.0, 1.75, u), lerp(.1, .55, u), lerp(.6, .05, u) + .08 * math.sin(t * 9) * u); blink_p(p, t, (.3, 1.5)); g.rotation_euler.z = .6; h.rotation_euler = (.1 * math.sin(t * 7), 0, .5 - .5 * ease((t - 1.1) / .3)); cam.put(lerp((.35, -4.6, 2.1), (.25, -3.7, 2.15), ease(t / L)), lerp((.15, 0, 2.05), (.12, 0, 2.1), ease(t / L)), (0, -.5, 2.1), .012, t)
     return f
@@ -139,7 +139,7 @@ def s_leaves():
     """Floyd Bennett Field, the sign says California."""
     nyfield(); P = Plane('happy'); signpost((1.0, 3.6, 0), [('CALIFORNIA', -1, '#ffd23f')], 0, 3.7); D = [ball(.3, (0, 0, -99), mat('dust', '#e6dcc0', 1, sss=.4), seg=16) for _ in range(14)]; cam = Cam(30)
     def f(t, L):
-        k = max(0, t - .7); x = 3.6 - .9 * k - 1.25 * k * k * .9; up = max(0, t - 3.0); z = GZ + .9 * up * up; P.put(t, (x, 8.4, z), -pi / 2 - .0, 0, -.16 * ease((t - 2.9) / .5) + .008 * math.sin(t * 30) * (up == 0), -x * 2.7); p = P.p; wv = 1 - ease((t - 2.2) / .4); p['head'].rotation_euler = (.05, 0, .8 * wv); arm(p, 1, lerp(1.1, 2.5, wv), lerp(0, .5 + .25 * math.sin(t * 10), wv), .5); blink_p(p, t, (.9, 2.0))
+        k = max(0, t - .7); x = 3.6 - .9 * k - 1.25 * k * k * .9; up = max(0, t - 3.0); z = GZ + .9 * up * up; P.put(t, (x, 8.4, z), -pi / 2 - .0, 0, -.16 * ease((t - 2.9) / .5) + .008 * math.sin(t * 30) * (up == 0), -x * 2.7); p = P.p; wv = 1 - ease((t - 2.2) / .4); p['head'].rotation_euler = (.05, 0, .8 * wv); arm(p, 1, lerp(1.1, 1.5, wv), .05, lerp(.4, 1.05 + .4 * math.sin(t * 9), wv)); blink_p(p, t, (.9, 2.0))
         for i, o in enumerate(D): a = (t * 1.3 + i / 14) % 1; o.hide_render = up > .2 or t < .5; o.location = (x + 1 + a * 4, 8.2 + .5 * math.sin(i * 3), .1 + a * .8); o.scale = (.3 + a * 1.4,) * 3
         cx = lerp(.5, x + .7, ease((t - 1.3) / 1.5)); cam.put((cx, -.9 - .5 * t, 1.5), (cx - .15, 8, lerp(2.1, 3.6, ease((t - 2.7) / 1.6))), None, .02, t)
     return f
@@ -179,7 +179,7 @@ def s_ireland():
     """Wheels down. Green everywhere. A welcoming committee with wool."""
     erin(); P = Plane('happy', spin=False); S = [sheep(i) for i in range(5)]; F = [(-2.0, -1.2, -.6), (-1.0, -2.1, -.2), (1.3, -1.7, .5), (2.1, -.6, 1.2), (.3, -2.6, .15)]; cottage(3.5, 15, -.2, .9); p = P.p; cam = Cam(32)
     def f(t, L):
-        x = 3.5 * (1 - ease(t / 1.1)); P.spin = t < .9; P.put(t, (.2 + x, 2.2, GZ), -pi / 2, 0, .05 * math.exp(-max(0, t - 1.0) * 5) * math.sin((t - 1.0) * 14) * (t > 1.0), -x * 2.7); u = ease((t - 1.3) / .3); p['root'].rotation_euler.z = pi + .5 * u; p['head'].rotation_euler = (.05, .1 * math.sin(t * 3), .75 * u - .5 * ease((t - 2.0) / .2) + .5 * ease((t - 2.6) / .2)); arm(p, 1, lerp(1.1, 2.7, u), lerp(0, .55 + .22 * math.sin(t * 10), u), .3); blink_p(p, t, (1.2, 2.3))
+        x = 3.5 * (1 - ease(t / 1.1)); P.spin = t < .9; P.put(t, (.2 + x, 2.2, GZ), -pi / 2, 0, .05 * math.exp(-max(0, t - 1.0) * 5) * math.sin((t - 1.0) * 14) * (t > 1.0), -x * 2.7); u = ease((t - 1.3) / .3); p['root'].rotation_euler.z = pi + .5 * u; p['head'].rotation_euler = (.05, .1 * math.sin(t * 3), .75 * u - .5 * ease((t - 2.0) / .2) + .5 * ease((t - 2.6) / .2)); arm(p, 1, lerp(1.1, 1.5, u), .05, lerp(.4, 1.05 + .4 * math.sin(t * 9), u)); blink_p(p, t, (1.2, 2.3))
         for i, ((g, h), (a, b, c)) in enumerate(zip(S, F)): g.location = (a, b, .10 * abs(math.sin(t * 8 + i)) * (t < .9)); g.rotation_euler.z = c; h.rotation_euler = (.08 * math.sin(t * 8 + i), .2 * math.sin(t * 1.5 + i) * (t > 1.2), 0)
         cam.put(lerp((-.6, -7.2, 1.5), (.0, -5.7, 1.75), ease(t / L)), lerp((0, 2, 2.3), (.0, 1.5, 2.0), ease(t / L)), None, .012, t)
     return f
@@ -240,7 +240,7 @@ def s_cta():
     day(True); sea(-22, '#2a7aa0'); C = clouds([((-7, 30, 0), 4.5), ((8, 40, 4), 6), ((0, 60, -2), 9), ((-4, 12, -5), 2.5)]); P = Plane('happy', woolly=True); area((1.5, -4, 3), (0, 3, 1), 2, 190, '#ffe0b8'); cam = Cam(38)
     def f(t, L):
         for i, c in enumerate(C): c.location.x = (-7, 8, 0, -4)[i] + 2.2 * t
-        P.put(t, (.45, 3.4, .1 + .10 * math.sin(t * 2.2)), -pi / 2 + .12, .05 * math.sin(t * 1.7), .02 * math.sin(t * 2)); p = P.p; p['root'].rotation_euler.z = pi + .5; p['head'].rotation_euler = (.05, .08 * math.sin(t * 3), .75); arm(p, 1, 2.7, .5 + .24 * math.sin(t * 9), .3); blink_p(p, t, (.9, 2.3)); u = ease((t - .9) / .25); P.sh.location.z = lerp(-.45, .20, u); P.shh.rotation_euler = (.08 * math.sin(t * 9), .15 * math.sin(t * 2.5), 0); cam.put(lerp((-.1, -3.6, 1.0), (.0, -1.2, 1.2), ease(t / L)), lerp((-.1, 3, 1.0), (.38, 3, 1.12), ease(t / L)), None, .02, t)
+        P.put(t, (.45, 3.4, .1 + .10 * math.sin(t * 2.2)), -pi / 2 + .12, .05 * math.sin(t * 1.7), .02 * math.sin(t * 2)); p = P.p; p['root'].rotation_euler.z = pi + .5; p['head'].rotation_euler = (.05, .08 * math.sin(t * 3), .75); arm(p, 1, 1.5, .05, 1.05 + .4 * math.sin(t * 9)); blink_p(p, t, (.9, 2.3)); u = ease((t - .9) / .25); P.sh.location.z = lerp(-.45, .20, u); P.shh.rotation_euler = (.08 * math.sin(t * 9), .15 * math.sin(t * 2.5), 0); cam.put(lerp((-.1, -3.6, 1.0), (.0, -1.2, 1.2), ease(t / L)), lerp((-.1, 3, 1.0), (.38, 3, 1.12), ease(t / L)), None, .02, t)
     return f
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]; render_cli(a, SHOTS, lambda s: globals()['s_' + s](), FPS, FAST, {}, dict.fromkeys(SHOTS, 4))
