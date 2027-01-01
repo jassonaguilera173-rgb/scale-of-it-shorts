@@ -253,7 +253,7 @@ def s_walk():
 
 def s_enter():
     """From inside: the door says two. Eli comes in, it shuts behind him, and the two turns into a one."""
-    dr, kn = hall(True); dress(); lights(.95); box((3, 3, .04), (0, 1.52, -.02), mat('porch', '#6f6a66', .8)); box((5, .05, 3.4), (0, 3.0, 1.6), mat('nightb', '#16264a', .9, emit=.4)); area((.2, 1.9, 2.3), (0, .2, 1), .6, 45, '#a9c2ff'); e = eli()
+    dr, kn = hall(True); dress(); lights(.95); box((6, 2.1, .04), (0, 1.1, -.02), mat('runner', '#7c3038', .95, vary=.2)); box((6, .06, 3.4), (0, 2.1, 1.6), mat('corr', '#c9b58a', .9, vary=.08)); box((6, .05, .95), (0, 2.06, .47), mat('corrw', '#6b4630', .6)); box((1.16, .06, 2.28), (.05, 2.05, 1.12), mat('trimw', '#ece5d8', .6)); box((.96, .06, 2.12), (.05, 2.02, 1.06), mat('ndoor', '#2f5d50', .4, coat=.3), bevel=.01); ball(.035, (.44, 1.96, 1.0), mat('brass', '#d9a441', .25, 1)); area((-.6, 1.1, 2.9), (0, 1.3, 0), .9, 34, '#ffdca6'); e = eli()
     two, one = number('2', (.49, -.39, 1.66), .74, parent=dr), number('1', (.49, -.39, 1.66), .74, parent=dr); gl = area((0, -.55, 1.7), (0, -2, 1.3), .4, 5, '#ffcf80'); cam = Cam(30, 5)
     def f(t, D):
         o = ease((t - 3.35) / .45) - ease((t - 4.65) / .35); dr.rotation_euler.z = -1.45 * o; vis = max(.001, 1 - ease(o / .35)); kn.rotation_euler.y = -.6 * (ease((t - 3.15) / .15) - ease((t - 3.6) / .2)); k = ease((t - 3.6) / .95); w = 2 * pi * 1.05 * (t - 3.6)
