@@ -1,0 +1,43 @@
+{
+  "live": false,
+  "live_note": "Set to true only when the person says posting may start.",
+  "format": "https://claude.ai/artifact/WLP36ENdzNsqRHoGZa85b6",
+  "render_command": "python3 pipeline/render.py EPISODE_DIR",
+  "timezone": "America/New_York",
+  "episodes_per_run": 1,
+  "post_times": [
+    "19:00"
+  ],
+  "max_posts_per_24h": 2,
+  "min_lead_minutes": 60,
+  "youtube_channel_id": "UCtidYgqKeTVoCT8nQ2I-_gg",
+  "youtube_category_id": "28",
+  "ledger": "/mnt/project-files/pipeline/ledger.json",
+  "checks": {
+    "seconds": [
+      20,
+      75
+    ],
+    "loudness_lufs": [
+      -16.5,
+      -12.5
+    ],
+    "max_true_peak_db": 0.0,
+    "max_silence_s": 1.5,
+    "max_freeze_s": 3.0,
+    "voice_starts_by_s": 0.7,
+    "title_similarity": 0.6,
+    "script_similarity": 0.6,
+    "frame_match_share": 0.35,
+    "min_sources": 2,
+    "ending_repeat_days": 30,
+    "same_title_opening_per_week": 2,
+    "same_mechanism_per_week": 2
+  },
+  "youtube_signin": "/mnt/project-files/pipeline/youtube-signin.enc",
+  "voice": {
+    "monthly_credits": 30000,
+    "keep_in_reserve": 500,
+    "log": "/mnt/project-files/pipeline/voice-usage.json"
+  }
+}
