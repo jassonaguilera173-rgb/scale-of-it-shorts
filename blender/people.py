@@ -55,6 +55,19 @@ def face(e, t, look=(0, 0), worry=0, gape=0, wide=0, blinks=()):
     for b, s in zip(e['brows'], (1, -1)): b.rotation_euler.y = s * .38 * worry; b.location.z = .292 + .020 * wide
     e['gape'].scale = (max(.001, .75 + .25 * gape),) * 2 + (max(.001, gape),) if gape > .03 else (.001,) * 3; e['line'].scale = (1, 1, 1) if gape <= .03 else (.001,) * 3
 
+def reach(e, side, target, out=.35):
+    """Bend one arm (side 1 = Eli's left, -1 = his right) so the palm lands on a world point, as far as it can stretch."""
+    bpy.context.view_layer.update(); i = 0 if side == 1 else 1; a, b = e['arms'][i], e['elbows'][i]; p = e['root'].matrix_world.inverted() @ Vector(target) - a.location
+    u0, f0 = Vector((side * .045, 0, -.26)), Vector((0, -.01, -.285)); A, B = u0.length, f0.length; d = max(.12, min(A + B - .004, p.length)); n = p.normalized()
+    c = (A * A + d * d - B * B) / (2 * A * d); pole = Vector((side * out, .25, -1)); pole = (pole - n * pole.dot(n)).normalized(); el = n * A * c + pole * A * math.sqrt(max(0, 1 - c * c))
+    q = u0.rotation_difference(el); a.rotation_euler = q.to_euler(); b.rotation_euler = (f0.rotation_difference(q.inverted() @ (n * d - el))).to_euler()
+    bpy.context.view_layer.update(); return b.matrix_world @ Vector((0, -.02, -.30))
+
+def sit(e, loc, yaw):
+    """Sit on the floor with the legs straight out."""
+    e['root'].location = (loc[0], loc[1], loc[2] - .62); e['root'].rotation_euler = (0, 0, yaw)
+    for l, s in zip(e['legs'], (1, -1)): l.rotation_euler = (-1.52, 0, s * .16)
+
 _num = {}
 def number(txt, loc, size=.2, color='#ffb000', power=2.4, yaw=0, light=0, parent=None):
     """A glowing number that hangs in the air and faces -Y."""
