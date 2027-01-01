@@ -143,3 +143,44 @@ def rbeaver(parent=None):
     g = empty(parent=parent, name='rbeaver'); m = mat('beav', '#d8402e', .28, coat=.5, sss=.2); b = blob([((0, .02, .05), (.10, .13, .075)), ((0, -.09, .12), (.075, .075, .07)), ((0, -.145, .105), (.042, .035, .032)), ((.055, -.07, .185), (.02, .016, .022)), ((-.055, -.07, .185), (.02, .016, .022)), ((.085, -.08, .03), (.028, .045, .028)), ((-.085, -.08, .03), (.028, .045, .028))], .006, 5, 'beav'); b.data.materials.append(m); b.parent = g; ball((.055, .10, .012), (0, .20, .06), mat('btail', '#8f2418', .4, coat=.4, bump=.6, bump_scale=60), g, rot=(.35, 0, 0)); ball((.015, .011, .011), (0, -.178, .118), mat('deye', '#0a0a0c', .06, coat=1), g, seg=14); box((.026, .006, .026), (0, -.172, .078), mat('tooth', '#ffffff', .3), parent=g, bevel=.003)
     for s in (1, -1): ball((.011, .009, .016), (s * .034, -.152, .148), mat('deye', '#0a0a0c', .06, coat=1), g, seg=16)
     return g
+
+# ---------- added for the telegraph story ----------
+class Aurora:
+    """Curtains of northern lights. bands: (distance, height, base z, x offset, phase). put(t) makes them sway; level(k) dims them."""
+    def __init__(s, bands=((240, 95, 26, 0, 0), (300, 130, 40, 60, 2), (210, 70, 18, -70, 4)), low='#3dff9a', high='#ff3a5a', k=1.5, span=520, n=120):
+        s.B = []; s.k = k
+        for j, (d, h, z0, dx, ph) in enumerate(bands):
+            us = np.linspace(-1, 1, n); X = dx + us * span / 2; me = bpy.data.meshes.new('aur'); me.from_pydata([(0, 0, 0)] * (2 * n), [], [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]); uv = me.uv_layers.new(name='UV'); c = []
+            for i in range(n - 1): c += [(us[i], 0), (us[i + 1], 0), (us[i + 1], 1), (us[i], 1)]
+            uv.data.foreach_set('uv', np.array(c, 'f').ravel()); o = bpy.data.objects.new('aur', me); bpy.context.collection.objects.link(o); o.visible_shadow = False
+            m = bpy.data.materials.new('aur'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new; out = N('ShaderNodeOutputMaterial'); ad = N('ShaderNodeAddShader'); tr = N('ShaderNodeBsdfTransparent'); e = N('ShaderNodeEmission'); L(tr.outputs[0], ad.inputs[0]); L(e.outputs[0], ad.inputs[1]); L(ad.outputs[0], out.inputs[0])
+            tc = N('ShaderNodeUVMap'); sp = N('ShaderNodeSeparateXYZ'); L(tc.outputs[0], sp.inputs[0]); r = N('ShaderNodeValToRGB'); L(sp.outputs[1], r.inputs[0]); E = r.color_ramp.elements; E[0].position = 0; E[0].color = (0, 0, 0, 1); E[1].position = 1; E[1].color = (0, 0, 0, 1); g, h_ = rgb(low), rgb(high)
+            for p, col, q in ((.06, g, .9), (.14, g, 1), (.34, tuple(g[i] * .45 + h_[i] * .55 for i in range(3)), .65), (.62, h_, .42)): x = E.new(p); x.color = (*(v * q for v in col[:3]), 1)
+            mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (16, .25, 1); L(tc.outputs[0], mp.inputs[0]); nz = N('ShaderNodeTexNoise'); nz.inputs['Detail'].default_value = 4; nz.inputs['Scale'].default_value = 1.6; L(mp.outputs[0], nz.inputs['Vector']); mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = .36; mr.inputs[2].default_value = .68; mr.inputs[3].default_value = .12; L(nz.outputs[0], mr.inputs[0]); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L(mr.outputs[0], mu.inputs[0]); mu.inputs[1].default_value = k; L(r.outputs[0], e.inputs[0]); L(mu.outputs[0], e.inputs[1]); me.materials.append(m); s.B.append((me, mp, mu, X, us, d, h, z0, ph))
+    def put(s, t, k=None):
+        for me, mp, mu, X, us, d, h, z0, ph in s.B:
+            y = d + 26 * np.sin(us * 7 + ph + .55 * t) + 11 * np.sin(us * 17 - .8 * t + ph); z = z0 + 9 * np.sin(us * 5 + ph - .4 * t); H = h * (.8 + .25 * np.sin(us * 9 + ph * 2 + .9 * t)); P = np.concatenate([np.stack([X, y, z], 1), np.stack([X + 6 * np.sin(us * 4 + ph), y + 8, z + H], 1)]); me.vertices.foreach_set('co', P.astype('f').ravel()); me.update(); mp.inputs['Location'].default_value = (.16 * t + ph, .05 * t, 0)
+            if k is not None: mu.inputs[1].default_value = s.k * k
+def faceto(g, lon, lat, turn=0):
+    """Turn a globe so that this place looks at a camera on the -Y side."""
+    from mathutils import Quaternion
+    g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = Quaternion((1, 0, 0), math.radians(lat)) @ Quaternion((0, 0, 1), -pi / 2 - math.radians(lon) + turn)
+def pine(h=6, col='#2f5f3a', snow=False):
+    g = empty(name='pine'); cyl(h * .03, h * .3, (0, 0, h * .12), mat('bark', '#4a3524', .9, bump=.6), parent=g); m = mat('pine' + col, col, .85, bump=1, bump_scale=4, vary=.4); R = random.Random(2)
+    for i in range(5): z = h * (.18 + .155 * i); r = h * (.20 - .034 * i); o = lathe([(0, z + h * .24), (r * .45, z + h * .12), (r, z), (r * .6, z + h * .02), (0, z + h * .03)], m, parent=g, seg=36); [setattr(v, 'co', Vector((v.co.x * (1 + .16 * math.sin(math.atan2(v.co.y, v.co.x) * 9 + i)), v.co.y * (1 + .16 * math.sin(math.atan2(v.co.y, v.co.x) * 9 + i)), v.co.z))) for v in o.data.vertices]
+    return g
+def brim(p, col='#8a5a34', band='#3a2418', r=.27):
+    """Wide felt hat on a person's head."""
+    m = mat('felt' + col, col, .9, sheen=.4, bump=.3, bump_scale=50); g = empty((0, -.01, .265), p['head'], 'hat'); g.rotation_euler.x = -.06; o = lathe([(0, .17), (.07, .175), (.125, .15), (.145, .03), (.16, .0), (r * .8, -.008), (r, .012), (r, .004), (r * .8, -.018), (.15, -.012)], m, parent=g, seg=48); cyl(.150, .035, (0, 0, .03), mat('hband', band, .7), .146, g); return g
+def hold(p, i, o, up, bend, out=0, twist=0, tilt=0, y=.0, z=-.30):
+    """Arm pose with an object kept level in the hand (body upright)."""
+    arm(p, i, up, out, bend, twist); o.parent = p['elbows'][i]; o.location = (0, y, z); o.rotation_euler = (-(up + bend) + tilt, 0, 0)
+def zap(m, n=7, r=.010):
+    """A jagged spark; returns a function put(a, b, seed) that redraws it, or hides it when a is None."""
+    cu = bpy.data.curves.new('zap', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 1; sp = cu.splines.new('POLY'); sp.points.add(n - 1); cu.materials.append(m); o = bpy.data.objects.new('zap', cu); bpy.context.collection.objects.link(o); nosh(o)
+    def put(a, b=None, seed=0, amp=.18):
+        o.hide_render = a is None
+        if a is None: return
+        a, b = Vector(a), Vector(b); R = random.Random(seed); l = (b - a).length
+        for i, q in enumerate(sp.points): u = i / (n - 1); w = amp * l * (0 < i < n - 1); q.co = (*(a.lerp(b, u) + Vector((R.uniform(-w, w), R.uniform(-w, w) * .5, R.uniform(-w, w)))), 1); q.radius = 1 - .6 * u
+    return put
