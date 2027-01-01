@@ -53,13 +53,24 @@ def rattle(d):         # dry food pouring
 def rewind(d):          # tape spooling back
     t = np.arange(int(d * SR)) / SR; f = 500 + 1500 * (t / d) + 260 * np.sin(2 * np.pi * 15 * t); p = 2 * np.pi * np.cumsum(f) / SR; return (np.sin(p) * .5 + np.sin(p * 1.51) * .3 + low(rng.normal(0, 1, len(t)), 8)) * np.clip(np.sin(2 * np.pi * 15 * t) + .8, 0, 1) * np.minimum(1, np.minimum(t, d - t) / .06)
 def crickets(d): t = np.arange(int(d * SR)) / SR; return np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 31 * t), 0, 1) * (np.sin(2 * np.pi * 1.45 * t) > .1) * np.minimum(1, np.minimum(t, d - t) / .3)
+def wind(d):            # slow gusts
+    t = np.arange(int(d * SR)) / SR; x = low(rng.normal(0, 1, len(t)), 40) * 6; return x * (.6 + .4 * np.sin(2 * np.pi * .31 * t + 1)) * np.minimum(1, np.minimum(t, d - t) / .4)
+def zap(d=.5): t = np.arange(int(d * SR)) / SR; return np.sign(np.sin(2 * np.pi * 60 * t)) * rng.uniform(0, 1, len(t)) * (low(rng.normal(0, 1, len(t)), 900) > 0) * np.exp(-t / (d * .5))
+def knock(g=1.0): t, e = env(.3, .001, .05); return g * (np.sin(2 * np.pi * 150 * t) + .5 * np.sin(2 * np.pi * 237 * t)) * e + g * low(rng.normal(0, 1, len(t)), 10) * np.exp(-t / .012) * 2
+def ding(f=1046): t, e = env(1.6, .002, .45); return (np.sin(2 * np.pi * f * t) + .4 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / .2)) * e
+def hum(d, f=55): t = np.arange(int(d * SR)) / SR; return (np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 2.01 * t) + .25 * np.sin(2 * np.pi * f * 3.02 * t)) * (.8 + .2 * np.sin(2 * np.pi * .7 * t)) * np.minimum(1, np.minimum(t, d - t) / .4)
+def splash(d=1.1): t = np.arange(int(d * SR)) / SR; x = rng.normal(0, 1, len(t)); return (low(x, 5) - low(x, 50)) * np.minimum(1, t / .02) * np.exp(-t / (d * .3)) * 1.6
+def waves(d): t = np.arange(int(d * SR)) / SR; x = rng.normal(0, 1, len(t)); return (low(x, 14) - low(x, 160)) * (.35 + .65 * np.clip(np.sin(2 * np.pi * .23 * t), 0, 1) ** 2) * np.minimum(1, np.minimum(t, d - t) / .4) * 2
+def click(): t, e = env(.08, .0005, .01); return np.sin(2 * np.pi * 1900 * t) * e + rng.normal(0, 1, len(t)) * np.exp(-t / .003)
+def engine(d, f=42): t = np.arange(int(d * SR)) / SR; p = 2 * np.pi * np.cumsum(f * (1 + .04 * np.sin(2 * np.pi * .8 * t))) / SR; return np.tanh(3 * np.sin(p) * (1 + .4 * np.sin(p / 2))) * .5 * np.minimum(1, np.minimum(t, d - t) / .3)
+def siren(d): t = np.arange(int(d * SR)) / SR; p = 2 * np.pi * np.cumsum(760 + 260 * np.sin(2 * np.pi * .55 * t)) / SR; return np.sin(p) * np.minimum(1, np.minimum(t, d - t) / .4)
 N = lambda m: 440 * 2 ** ((m - 69) / 12); ch = E.CHORDS; beat = 60 / E.BPM
 for b in range(int(total / beat) + 1):
     c = ch[(b // 4) % len(ch)]; t = b * beat; put(pluck(N(c[0] - 12)), t, .30 if b % 2 == 0 else .0)
     for q in (0, .5):
         put(pluck(N(c[1 + (b * 2 + int(q * 2)) % (len(c) - 1)] + 12), .6), t + q * beat, .13)
 for a_, b_, g in getattr(E, 'QUIET', ()): mix[int(a_ * SR):int(b_ * SR)] *= g
-KIND = dict(rewind=(rewind, .20), bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
+KIND = dict(wind=(wind, .09), zap=(zap, .16), knock=(knock, .55), ding=(ding, .16), hum=(hum, .09), splash=(splash, .28), waves=(waves, .10), click=(click, .22), engine=(engine, .09), siren=(siren, .03), rewind=(rewind, .20), bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
 for h in E.HITS:
     if h[1] == 'purr': put(purr(h[2]), h[0], .30); continue
     f, g = KIND[h[1]]; put(f(*h[2:]), h[0], g)
