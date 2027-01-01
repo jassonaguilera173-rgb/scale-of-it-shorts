@@ -4,7 +4,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit3 import *
 from kit3 import _ss, _mix, _torus
-from island import palm
+from island import palm as _palm
+def palm(*a): g = _palm(*a); g.location = (0, 0, 0); return g
 FPS = 24
 SHOTS = {'race': 2.95, 'edge': 1.9, 'math': 2.75, 'pacific': 2.2, 'isle': 1.75, 'candle': 3.8, 'west': 1.05, 'back': 3.4, 'tokyo': 1.35, 'cairo': 1.05, 'paris': 1.05, 'newyork': 1.15, 'today': 2.35, 'baker': 4.3, 'behind': 3.15, 'add': 3.6, 'clock': 1.4, 'last': 1.2, 'wish': 1.8, 'again': .85, 'cta': 3.5}
 FAST = {'race', 'west', 'back', 'baker', 'again'}

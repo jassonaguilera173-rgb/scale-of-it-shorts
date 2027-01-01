@@ -5,7 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit3 import *
 from kit3 import _ss, _mix, _torus
 from kit2 import sailship
-from island import palm
+from island import palm as _palm
+def palm(*a): g = _palm(*a); g.location = (0, 0, 0); return g
 from funeral import mouse
 FPS = 24
 SHOTS = {'coal': 3.1, 'rich': 1.55, 'rivals': 2.6, 'advice': 1.9, 'yes': 1.1, 'beach': 3.4, 'ladle': 2.5, 'sold': .8, 'mittens': 3.2, 'siberia': 2.85, 'cats': 1.5, 'rats': 1.85, 'sold2': .75, 'laugh': 2.5, 'arrive': 2.45, 'strike': 2.85, 'book': 2.5, 'commas': 3.45, 'moral': 2.8, 'cta': 3.2}
