@@ -20,7 +20,7 @@ for k, (l, at) in enumerate(zip(lines, E.STARTS)):
     filt.append(f'[r{k}]atrim={s0 / F:.3f}:{e0 / F:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={(e0 - s0) / F - .05:.3f}:d=0.05,adelay={int(at * 1000)}[s{k}]')
     j = i
     for w in l.split(' '): words.append((w, at + (cs[j] - s0) / F, at + (ce[j + len(w) - 1] - s0) / F, k)); j += len(w) + 1
-filt.append(''.join(f'[s{k}]' for k in range(len(lines))) + f'amix=inputs={len(lines)}:normalize=0,apad=whole_dur={total},atrim=0:{total}[o]')
+filt.append(''.join(f'[s{k}]' for k in range(len(lines))) + f'amix=inputs={len(lines)}:normalize=0,aresample={SR},apad,atrim=0:{total}[o]')
 run = lambda *c: subprocess.run(c, check=True); ff = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error']
 run(*ff, '-i', f'{voice}/raw.mp3', '-filter_complex', ';'.join(filt), '-map', '[o]', '-ar', str(SR), '-ac', '1', f'{work}/placed.wav')
 run('bash', f'{HERE}/../tools/voice-chain.sh', f'{work}/placed.wav', f'{work}/voice.wav', '0', f'{total}', 'podcast')
@@ -50,13 +50,24 @@ def rattle(d):         # dry food pouring
 def rewind(d):          # tape spooling back
     t = np.arange(int(d * SR)) / SR; f = 500 + 1500 * (t / d) + 260 * np.sin(2 * np.pi * 15 * t); p = 2 * np.pi * np.cumsum(f) / SR; return (np.sin(p) * .5 + np.sin(p * 1.51) * .3 + low(rng.normal(0, 1, len(t)), 8)) * np.clip(np.sin(2 * np.pi * 15 * t) + .8, 0, 1) * np.minimum(1, np.minimum(t, d - t) / .06)
 def crickets(d): t = np.arange(int(d * SR)) / SR; return np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 31 * t), 0, 1) * (np.sin(2 * np.pi * 1.45 * t) > .1) * np.minimum(1, np.minimum(t, d - t) / .3)
+def knock():            # knuckles on a wooden door
+    t, e = env(.35, .001, .05); return (np.sin(2 * np.pi * 118 * t) + .6 * np.sin(2 * np.pi * 236 * t) + .3 * np.sin(2 * np.pi * 410 * t)) * e + low(rng.normal(0, 1, len(t)), 10) * np.exp(-t / .008) * 2
+def step(): t, e = env(.3, .002, .05); return np.sin(2 * np.pi * 82 * t) * e + low(rng.normal(0, 1, len(t)), 40) * e * 2
+def heart():
+    t, e = env(.6, .01, .07); x = np.sin(2 * np.pi * 52 * t) * e; k = int(.20 * SR); y = x.copy(); y[k:] += .7 * x[:-k]; return y
+def creak(d):           # a door handle turning: stick and slip
+    t = np.arange(int(d * SR)) / SR; f = 26 + 34 * t / d; p = np.cumsum(f) / SR; k = np.exp(-(p % 1) * 9); return k * (np.sin(2 * np.pi * 620 * t) + .7 * np.sin(2 * np.pi * 1130 * t) + .4 * np.sin(2 * np.pi * 1890 * t)) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** .6
 N = lambda m: 440 * 2 ** ((m - 69) / 12); ch = E.CHORDS; beat = 60 / E.BPM
-for b in range(int(total / beat) + 1):
+if getattr(E, 'MUSIC', '') == 'drone':
+    for b in range(0, int(total / beat) + 1, 8):
+        d_ = beat * 8 + 1; t = np.arange(int(d_ * SR)) / SR; w_ = np.minimum(1, np.minimum(t, d_ - t) / 1.0)
+        for j, m_ in enumerate(ch[(b // 8) % len(ch)]): put(sum(np.sin(2 * np.pi * N(m_) * k_ * (1 + .0015 * q_) * t) / k_ ** 1.6 for k_ in (1, 2, 3) for q_ in (-1, 1)) * w_ * (.8 + .2 * np.sin(2 * np.pi * .3 * t + j)), b * beat, .045 if j else .07)
+for b in range(int(total / beat) + 1) if getattr(E, 'MUSIC', '') != 'drone' else ():
     c = ch[(b // 4) % len(ch)]; t = b * beat; put(pluck(N(c[0] - 12)), t, .30 if b % 2 == 0 else .0)
     for q in (0, .5):
         put(pluck(N(c[1 + (b * 2 + int(q * 2)) % (len(c) - 1)] + 12), .6), t + q * beat, .13)
 for a_, b_, g in getattr(E, 'QUIET', ()): mix[int(a_ * SR):int(b_ * SR)] *= g
-KIND = dict(rewind=(rewind, .20), bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
+KIND = dict(knock=(knock, .75), step=(step, .30), heart=(heart, .55), creak=(creak, .16), rewind=(rewind, .20), bell=(bell, .13), clang=(clang, .20), rattle=(rattle, .16), crickets=(crickets, .025), whoosh=(whoosh, .22), boom=(boom, .55), pop=(pop, .28))
 for h in E.HITS:
     if h[1] == 'purr': put(purr(h[2]), h[0], .30); continue
     f, g = KIND[h[1]]; put(f(*h[2:]), h[0], g)
@@ -112,6 +123,9 @@ enc = subprocess.Popen(ff + ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x
 for i, p in enumerate(files):
     if i / FPS > lim: break
     im = Image.fromarray(load(p) if os.path.exists(p) else between(p)).resize((W, H), Image.LANCZOS)
+    if getattr(E, 'BLOOM', 0):          # soft glow around very bright, coloured things
+        from PIL import ImageFilter, ImageChops
+        g_ = im.resize((W // 4, H // 4)).point(lambda v: max(0, v - 205) * 5); g_ = ImageChops.add(g_.filter(ImageFilter.GaussianBlur(9)), g_.filter(ImageFilter.GaussianBlur(26))).resize((W, H)); im = ImageChops.screen(im, g_.point(lambda v: int(v * E.BLOOM)))
     if kinds[i] == 'rewind': im = tape(im, i)
     d = ImageDraw.Draw(im, 'RGBA'); hud(d, i / FPS); tag(d, i / FPS); caption(d, i / FPS); enc.stdin.write(im.tobytes())
 enc.stdin.close(); enc.wait(); print(out, f'{total:.2f}s', 'line ends', [round(max(x[2] for x in words if x[3] == k), 2) for k in range(len(lines))], 'missing frames', sum(not os.path.exists(p) for p in files))
