@@ -7,7 +7,7 @@ from kit3 import _ss, _mix, _torus
 from mathutils import Quaternion, Matrix
 FPS = 24
 SHOTS = {'planet': 3.95, 'behind': 2.45, 'cookie': 2.25, 'crumbs': 1.9, 'press': 1.15, 'door': 1.8, 'kitchen': 2.1, 'street': 1.1, 'state': 1.1, 'sahara': 1.7, 'wind': 3.0, 'plume': 5.5, 'amazon': 2.5, 'letgo': 1.75, 'years': 1.95, 'done': 1.35, 'tink': 2.45, 'space': 4.75, 'look': 2.35, 'zero': 2.05, 'never': 2.2, 'cta': 4.3}
-FAST = {'press', 'door', 'kitchen', 'street', 'state', 'wind', 'years', 'done', 'behind', 'tink'}
+FAST = {'press', 'door', 'kitchen', 'street', 'state', 'years', 'done', 'behind', 'tink'}
 
 # ---------- planet scenes ----------
 def top(g, lon, lat, roll=0.0, spin=0.0):
@@ -217,7 +217,7 @@ def s_sahara():
     return f
 def s_wind():
     """The wind takes the dust away faster than it can clean."""
-    sahara(); rb = robot(.17); V = [veil((0, y, z), (sx, sz), '#f2bf72', a, sc, (1, 4.5), lo=lo) for y, z, sx, sz, a, sc, lo in ((26, 9, 60, 16, .9, 3.2, .45), (9, 2.2, 22, 5, .85, 3.0, .40), (1.4, .6, 5.5, 2.0, .75, 2.6, .40), (-.7, .2, 2.6, 1.1, .5, 2.0, .44))]; R = random.Random(5); G = mat('sg', '#f6cf8a', .9, emit=.3); P = [(ball(R.uniform(.004, .012), (0, 0, 0), G, seg=6), R.uniform(0, 3), R.uniform(-1.1, 1.2), R.uniform(.03, 1.0), R.uniform(3, 6)) for _ in range(130)]; cam = Cam(32, 9)
+    sahara(); rb = robot(.17); bpy.context.scene.cycles.transparent_max_bounces = 5; V = [veil((0, y, z), (sx, sz), '#f2bf72', a, sc, (1, 4.5), lo=lo, detail=2) for y, z, sx, sz, a, sc, lo in ((26, 9, 60, 16, .9, 3.2, .45), (9, 2.2, 22, 5, .85, 3.0, .40), (1.4, .6, 5.5, 2.0, .75, 2.6, .40), (-.7, .2, 2.6, 1.1, .5, 2.0, .44))]; R = random.Random(5); G = mat('sg', '#f6cf8a', .9, emit=.3); P = [(ball(R.uniform(.004, .012), (0, 0, 0), G, seg=6), R.uniform(0, 3), R.uniform(-1.1, 1.2), R.uniform(.03, 1.0), R.uniform(3, 6)) for _ in range(130)]; cam = Cam(32, 9)
     def f(t, D):
         for i, (o, mp, s) in enumerate(V): mp.inputs['Location'].default_value = (-t * (.35 + .18 * i), .04 * math.sin(t * 2), t * .15); s.default_value = (.9, .85, .75, .5)[i] * (.35 + .65 * ease(t / .5))
         for o, x, y, z, v in P: o.location = ((x + v * t) % 3.4 - 1.7, y, z + .05 * math.sin(t * 9 + x * 5))
