@@ -89,10 +89,10 @@ class Pot:
         g = s.g = empty(loc); lathe([(0, 0), (r * .72, 0), (r, h), (r * 1.08, h), (r * 1.08, h + .09), (r * .95, h + .09), (r * .93, h - .05), (0, h - .05)], mat('terra', '#c8643a', .7, bump=.25, vary=.15), parent=g); cyl(r * .9, .02, (0, 0, h - .03), mat('soil', '#4a3020', .95, bump=.9), parent=g); R = RR(seed); M = LG(); s.f = []
         for i in range(n): a = R.uniform(.05, .95) * pi if i % 4 else R.uniform(0, 2 * pi); o = blade(R.uniform(.9, 1.6), R.uniform(.055, .085), M[i % 3], R.uniform(.5, 1.0), parent=g); o.location = (.26 * math.cos(a), .10 + .2 * math.sin(a), h - .05); o.rotation_euler = (0, 0, a)
         if front:
-            for i in range(20): a = -pi / 2 + (i - 9.5) / 9.5 * 1.25; o = blade(R.uniform(.75, 1.25), R.uniform(.075, .11), M[i % 3], R.uniform(.35, .62), parent=g); o.location = (.30 * math.cos(a), -.10 + .24 * math.sin(a), h - .05); o.rotation_euler = (0, 0, a); s.f.append((o, a, R.uniform(-.2, .2)))
+            for i in range(30): a = -pi / 2 + (i - 14.5) / 14.5 * 1.35; o = blade(R.uniform(1.15, 1.6), R.uniform(.09, .13), M[i % 3], R.uniform(.16, .34), parent=g); o.location = (.30 * math.cos(a), -.10 + .24 * math.sin(a), h - .05); o.rotation_euler = (0, 0, a); s.f.append((o, a, R.uniform(-.2, .2)))
     def close(s, k, t=0, part=0):
         """k 0: front leaves lie open, 1: they stand up in front. part: parts them to peek."""
-        for o, a, q in s.f: c = math.cos(a); o.rotation_euler = (0, lerp(1.15, -.10 + q, k) + .03 * math.sin(t * 3 + a * 3) + part * .45, a + q + part * (1 if c > 0 else -1) * .5); o.scale = (1, 1, 1)
+        for o, a, q in s.f: c = math.cos(a); o.rotation_euler = (0, lerp(1.35, -.28 + q * .7, k) + .03 * math.sin(t * 3 + a * 3) + part * .45, a + q + part * (1 if c > 0 else -1) * .5); o.scale = (1, 1, 1)
 def chair(loc, yaw=0): g = empty(loc); g.rotation_euler.z = yaw; m, f = mat('frm', '#c9d2da', .3, .9), mat('fab', '#d8433b', .8); box((.50, .46, .04), (0, 0, .46), f, parent=g, bevel=.015); box((.50, .04, .38), (0, -.24, .86), f, (.12, 0, 0), g, .015); [tube([(x, -.28 * s, .0), (x, .22 * s, .47 if s > 0 else .47)], .016, m, g) for x in (-.26, .26) for s in (1, -1)]; [tube([(x, -.22, .46), (x, -.27, 1.05)], .016, m, g) for x in (-.26, .26)]; return g
 def donut(): g = empty(); _torus(.042, .022, (0, 0, 0), mat('dough', '#d99a50', .7), g); _torus(.042, .020, (0, 0, .007), mat('ice', '#ff8fb8', .3, coat=.6), g); return g
 # ---------- shots ----------
@@ -116,7 +116,7 @@ def s_days():
     return f
 def s_door():
     """Seen from outside the glass."""
-    lobby(8.5); G = Gary(1.45); gd = mat('gold', '#ffc62e', .2, .9); fr = mat('dfr', '#6a3d22', .4, coat=.4); gl = pane(.90, (.96, 1, 1, 1)); [box((.14, .12, 3.4), (x, 0, 1.7), fr, bevel=.02) for x in (-1.1, 0, 1.1)]; [box((2.3, .12, .16), (0, 0, z), fr, bevel=.02) for z in (.08, 2.75)]; box((2.1, .02, 2.6), (0, 0, 1.4), gl).visible_shadow = False; [cyl(.022, .7, (x, -.10, 1.15), gd) for x in (-.14, .14)]; [text('EXIT', .22, (s * .55, -.03, 2.35), gd) for s in (1, -1)]; area((0, -3.5, 2.2), (0, 1, .4), 2.5, 120, '#eaf4ff'); cam = Cam(33)
+    lobby(8.5); G = Gary(1.45); gd = mat('gold', '#ffc62e', .2, .9); fr = mat('dfr', '#6a3d22', .4, coat=.4); gl = pane(.975, (.97, 1, 1, 1)); [box((.14, .12, 3.4), (x, 0, 1.7), fr, bevel=.02) for x in (-1.1, 0, 1.1)]; [box((2.3, .15, .16), (0, 0, z), fr, bevel=.02) for z in (.08, 2.75)]; box((2.1, .02, 2.6), (0, 0, 1.4), gl).visible_shadow = False; [cyl(.022, .7, (x, -.10, 1.15), gd) for x in (-.14, .14)]; [text('EXIT', .22, (s * .55, -.03, 2.35), gd) for s in (1, -1)]; area((0, -3.5, 2.2), (0, 1, .4), 2.5, 120, '#eaf4ff'); cam = Cam(33)
     def f(t, T): u = ease(t / T); G.crawl(.0, .3, .55, 1.45); G.j(1, -2.62, .05, .25 - .22 * u); G.j(0, -2.2, .30, .75); G.b.rotation_euler.z = .0; G.sleepy(.12 + .6 * blinkk(t, .8)); G.look(-.12, .06 * math.sin(t * 2), -.08); cam.put(lerp((.75, -2.5, 1.0), (.66, -1.9, .78), u), lerp((.5, .5, .85), (.48, .5, .60), u), None, .008, t)
     return f
 def s_meet():
@@ -128,27 +128,27 @@ def s_plan():
     """Step 1: rob bank. Step 2: nap."""
     lobby(); G = Gary(1.45); B = empty(); box((1.05, .02, .82), (0, 0, 0), mat('blu', '#2f62b8', .8), parent=B, bevel=.008); w = mat('chalk', '#f4faff', .8, emit=.35); [text(s, z, (-.45, -.016, y), w, parent=B, depth=.001, align='LEFT') for s, z, y in (('THE PLAN', .135, .28), ('1. ROB BANK', .105, .08), ('2. NAP', .105, -.09), ('3. ESCAPE', .105, -.26))]; cam = Cam(36)
     def f(t, T):
-        G.up(t, 0, 1.3); G.sleepy(.20 + .75 * blinkk(t, .9)); u = ease(t / .7); [G.j(i, lerp(-.8, -1.32, u), .22, -.15) for i in (0, 1)]; G.look(0, -.02, .14); a, b = G.claw(0), G.claw(1); B.location = (a + b) / 2 + Vector((0, -.05, -.16)); B.rotation_euler = (-.08, .03 * math.sin(t * 2), 0); cam.put(lerp((.2, -2.2, 1.12), (.05, -1.85, 1.12), ease(t / T)), (.02, 1, .84), None, .008, t)
+        G.up(t, 0, 1.3); G.sleepy(.20 + .75 * blinkk(t, .9)); u = ease(t / .7); [G.j(i, lerp(-.8, -1.75, u), .05, -.05) for i in (0, 1)]; G.look(0, -.02, .14); a, b = G.claw(0), G.claw(1); B.location = (a + b) / 2 + Vector((0, -.06, -.40)); B.rotation_euler = (-.08, .03 * math.sin(t * 2), 0); cam.put(lerp((.2, -2.2, 1.12), (.05, -1.85, 1.12), ease(t / T)), (.02, 1, .84), None, .008, t)
     return f
 def s_radar():
     street(); G = Gary(1.45); p = cop(0); g = empty(); k = mat('rg', '#2b2f38', .4); cyl(.065, .20, (0, .06, 0), k, parent=g, rot=(pi / 2, 0, 0)); cyl(.075, .03, (0, .17, 0), mat('rgl', '#ffcf3a', .3, emit=.6), parent=g, rot=(pi / 2, 0, 0)); box((.045, .06, .16), (0, -.02, -.12), k, (.15, 0, 0), g, .01); B = empty((-.05, 4.6, 2.62)); box((1.9, .1, .78), (0, 0, 0), mat('sgn', '#20242c', .5), parent=B, bevel=.04); text('0.09 MPH', .30, (0, -.07, -.10), mat('led', '#ffb020', .5, emit=2.2), parent=B); text('YOUR SPEED', .14, (0, -.07, .22), mat('ledw', '#ffffff', .5, emit=.5), parent=B); [cyl(.045, 2.3, (x, .03, -1.45), mat('frm', '#c9d2da', .3, .9), parent=B) for x in (-.7, .7)]; cam = Cam(31)
     def f(t, T):
-        G.crawl(t, .4, -.28, 1.0 - .05 * t); G.sleepy(.22 + .7 * blinkk(t, 1.1)); stand(p); p['root'].location = (.72, 2.55, 0); p['root'].rotation_euler.z = pi + .38 * -1; arm(p, 1, 1.15, .0, .42); arm(p, 0, .4, .25, 1.9); p['head'].rotation_euler = (-.25, .1 * math.sin(t * 2), .10); blink_p(p, t, (.8, 1.9)); h = hnd(p, 1); g.location = h + Vector((0, -.02, .10)); g.rotation_euler = (-.30, 0, pi - .30); cam.put(lerp((.35, -2.1, .80), (.15, -1.75, .85), ease(t / T)), (.0, 1.8, 1.12), None, .01, t)
+        G.crawl(t, .4, -.12, 1.35 - .05 * t); G.sleepy(.22 + .7 * blinkk(t, 1.1)); stand(p); p['root'].location = (.78, 2.75, 0); p['root'].rotation_euler.z = pi + .38 * -1; arm(p, 1, .95, .0, .42); arm(p, 0, .4, .25, 1.9); p['head'].rotation_euler = (-.25, .1 * math.sin(t * 2), .10); blink_p(p, t, (.8, 1.9)); h = hnd(p, 1); g.location = h + Vector((0, -.02, .10)); g.rotation_euler = (-.30, 0, pi - .30); cam.put(lerp((.35, -2.1, .80), (.20, -1.85, 1.0), ease(t / T)), (.12, 1.8, 1.10), None, .01, t)
     return f
 def s_chairs():
     """No hurry, officers."""
-    street(); G = Gary(1.45); P = [cop(0), cop(1)]; X = (-.52, .56); H = [chair((x, 2.9, 0), pi) for x in X]; d = donut(); m = mug(None, '#ffffff'); cam = Cam(31)
+    street(); G = Gary(1.45); P = [cop(0), cop(1)]; X = (-.60, .60); H = [chair((x, 2.9, 0), pi) for x in X]; d = donut(); m = mug(None, '#ffffff'); cam = Cam(31)
     def f(t, T):
-        G.crawl(t, .4, .05, .85 - .05 * t); G.sleepy(.22 + .7 * blinkk(t, 1.5)); G.look(0, 0, .05 * math.sin(t * 2))
+        G.crawl(t, .4, .0, .95 - .05 * t); G.sleepy(.22 + .7 * blinkk(t, 1.5)); G.look(0, 0, .05 * math.sin(t * 2))
         for i, p in enumerate(P):
             s = ease((t - 1.75 - .15 * i) / .45); k = ease((t - .55 - .12 * i) / .35); H[i].location.z = 1.6 * (1 - k) ** 2 * (k < 1); H[i].scale = (1, max(.05, k), 1); H[i].location.y = 2.9; sit(p, .12, -1.5 * s, 1.5 * s); p['root'].location = (X[i], lerp(2.50, 2.86, s), lerp(0, -.36, s)); p['root'].rotation_euler.z = pi; blink_p(p, t, (.6 + i * .5, 2.7)); p['head'].rotation_euler = (-.22, .05 * math.sin(t * 2 + i), (.12, -.12)[i])
             if s < .05: [arm(p, j, .4, .25, 1.9) for j in (0, 1)]
             else: arm(p, i, lerp(.5, 1.0 + .12 * math.sin(t * 5), s), .0, lerp(1.6, 1.75, s)); arm(p, 1 - i, lerp(.4, .85, s), .0, lerp(1.9, .4, s))
-        d.location = hnd(P[0], 0) + Vector((0, -.06, .03)); d.rotation_euler.x = 1.2; m.location = hnd(P[1], 1) + Vector((0, -.05, .04)); d.scale = m.scale = (max(.01, ease((t - 2.0) / .2)) * 1.25,) * 3; cam.put(lerp((.2, -2.3, .85), (.05, -1.9, .88), ease(t / T)), (.02, 1.8, .92), None, .01, t)
+        d.location = hnd(P[0], 0) + Vector((0, -.06, .03)); d.rotation_euler.x = 1.2; m.location = hnd(P[1], 1) + Vector((0, -.05, .04)); d.scale = m.scale = (max(.01, ease((t - 2.0) / .2)) * 1.25,) * 3; cam.put(lerp((.2, -2.5, 1.75), (.05, -2.15, 1.85), ease(t / T)), (.0, 1.9, .86), None, .01, t)
     return f
 def s_smart():
     street(); P = Pot((.95, 2.1, 0)); P.close(.35); G = Gary(1.45, bag=False); b = empty(); ball(.11, (0, 0, 0), mat('bulb', '#fff2a8', .1, coat=1, emit=3), b); cyl(.05, .09, (0, 0, -.13), mat('bb', '#aab4bd', .3, .9), parent=b); [cyl(.010, .09, (.20 * math.sin(a), 0, .20 * math.cos(a)), mat('ray', '#ffd23f', .5, emit=2), parent=b, rot=(0, a, 0)) for a in (-1.6, -.8, 0, .8, 1.6)]; cam = Cam(37, 8)
-    def f(t, T): G.up(t, -.1, 1.2); u = ease(t / .7); G.j(1, lerp(-.5, -2.55, u), -.02, lerp(-.3, -1.25 + .10 * math.sin(t * 6), u), -.25); wk = ease((t - 1.15) / .15) * (1 - ease((t - 1.6) / .15)); G.sleepy(.15); G.lids[1].rotation_euler.x = lerp(.55, 1.70, wk); G.look(-.10, .03, -.12 * u); k = ease((t - .75) / .2); b.location = (.02, 1.15, 1.72 + .03 * math.sin(t * 5)); b.scale = (max(.001, k * (1 + .2 * math.sin(pi * k))),) * 3; cam.put(lerp((.15, -2.3, 1.12), (-.02, -1.75, 1.12), ease(t / T)), (-.02, 1.1, 1.10), (-.1, .9, 1.05), .008, t)
+    def f(t, T): G.up(t, -.1, 1.2); u = ease(t / .7); G.j(1, lerp(-.5, -2.75, u), .42, lerp(-.3, -.15 + .12 * math.sin(t * 6), u)); wk = ease((t - 1.15) / .15) * (1 - ease((t - 1.6) / .15)); G.sleepy(.15); G.lids[1].rotation_euler.x = lerp(.55, 1.70, wk); G.look(-.10, .03, -.12 * u); k = ease((t - .75) / .2); b.location = (.02, 1.15, 1.72 + .03 * math.sin(t * 5)); b.scale = (max(.001, k * (1 + .2 * math.sin(pi * k))),) * 3; cam.put(lerp((.15, -2.3, 1.12), (-.02, -1.75, 1.12), ease(t / T)), (-.02, 1.1, 1.10), (-.1, .9, 1.05), .008, t)
     return f
 def s_green():
     """Fur turns green and sprouts, until he matches the hedge behind him."""
@@ -157,14 +157,14 @@ def s_green():
     for i in range(12): a = i * 2.4; q = blade(R.uniform(.14, .24), .03, M[i % 3], .6, parent=G.hat); q.location = (.10 * math.cos(a), .10 * math.sin(a), .12); q.rotation_euler = (0, .35, a); S.append((q, R.random()))
     fl = [ball(.022, (0, 0, 0), mat('fly', '#ffffff', .6), S[46 + i][0], seg=10) for i in (2, 7)]; cam = Cam(38, 9)
     def f(t, T):
-        G.up(t, 0, 1.55); G.tint(.92 * ease((t - .35) / 1.9)); [setattr(q, 'scale', (max(.001, ease((t - .7 - 1.6 * r) / .35)),) * 3) for q, r in S]; lk = ease((t - .5) / .4) * (1 - ease((t - 2.4) / .4)); G.j(0, lerp(-.5, -1.55, lk), -.05, lerp(-.3, -.75, lk)); G.look(.35 * lk, -.22 * lk, .06 * math.sin(t * 2)); sh = ease((t - 3.5) / .25); G.sleepy(max(.15 + .8 * blinkk(t, 1.3), .15 + .85 * sh * (1 - ease((t - 4.2) / .15)))); e = ease((t - 2.5) / 1.6); cam.put(lerp(lerp((.45, -.75, 1.15), (.25, -.55, 1.12), t / 2.5), (0, -2.9, 1.15), e), lerp((.05, 1.4, .92), (0, 1.5, 1.0), e), (0, 1.3, 1), .008, t)
+        G.up(t, 0, 1.55); G.tint(.92 * ease((t - .35) / 1.9)); [setattr(q, 'scale', (max(.001, ease((t - .7 - 1.6 * r) / .35)),) * 3) for q, r in S]; lk = ease((t - .5) / .4) * (1 - ease((t - 2.4) / .4)); G.j(0, lerp(-.5, -1.0, lk), -.05, lerp(-.3, -.35, lk)); G.look(.35 * lk, -.22 * lk, .06 * math.sin(t * 2)); sh = ease((t - 3.5) / .25); G.sleepy(max(.15 + .8 * blinkk(t, 1.3), .15 + .85 * sh * (1 - ease((t - 4.2) / .15)))); e = ease((t - 2.5) / 1.6); cam.put(lerp(lerp((.45, -.75, 1.15), (.25, -.55, 1.12), t / 2.5), (0, -2.9, 1.15), e), lerp((.05, 1.4, .92), (0, 1.5, 1.0), e), (0, 1.3, 1), .008, t)
     return f
 def planter(): street(); P = Pot((0, 2.2, 0), .56, .62, 40); G = Gary(1.35, bag=False, hat=True); G.tint(.9); return P, G
-def inpot(G, t=0, dz=0): G.up(t, 0, 2.08, .50 + dz); [G.j(i, -.9, -.1, -1.2) for i in (0, 1)]
+def inpot(G, t=0, dz=0): G.up(t, 0, 2.08, .50 + dz); [G.j(i, -.45, -.1, -.5) for i in (0, 1)]; [G.j(i, -.25, -.05, .1) for i in (2, 3)]
 def s_climb():
     """Two metres of pavement, one pot. It takes him most of Friday."""
     P, G = planter(); S = mat('stick', '#8a5a2a', .8); cam = Cam(32)
-    def f(t, T): u = ease((t - .15) / (T - .5)); P.close(.05, t); inpot(G, t, lerp(-.42, 0, u)); G.root.location.y = lerp(1.35, 2.08, ease((t - 1.0) / 1.2)); G.root.location.z = lerp(.05, .50, ease((t - .3) / 1.5)); w = math.sin(t * 4.5); G.j(0, lerp(-2.3 - .25 * w, -.9, ease((t - 1.9) / .6)), .25, lerp(.2, -1.2, ease((t - 1.9) / .6))); G.j(1, lerp(-2.3 + .25 * w, -.9, ease((t - 1.9) / .6)), .25, lerp(.2, -1.2, ease((t - 1.9) / .6))); G.look(.25 * math.sin(t * 2.2), .03, .1 * w); G.sleepy(.2 + .7 * blinkk(t, 1.2)); cam.put(lerp((.5, -1.9, 1.1), (.1, -1.5, 1.2), ease(t / T)), (0, 2, 1.12), None, .01, t)
+    def f(t, T): u = ease((t - .15) / (T - .5)); P.close(.05, t); inpot(G, t, lerp(-.42, 0, u)); G.root.location.y = lerp(1.35, 2.08, ease((t - 1.0) / 1.2)); G.root.location.z = lerp(.05, .50, ease((t - .3) / 1.5)); w = math.sin(t * 4.5); G.j(0, lerp(-2.3 - .25 * w, -.45, ease((t - 1.9) / .6)), .25, lerp(.2, -.5, ease((t - 1.9) / .6))); G.j(1, lerp(-2.3 + .25 * w, -.45, ease((t - 1.9) / .6)), .25, lerp(.2, -.5, ease((t - 1.9) / .6))); G.look(.25 * math.sin(t * 2.2), .03, .1 * w); G.sleepy(.2 + .7 * blinkk(t, 1.2)); cam.put(lerp((.5, -1.9, 1.1), (.1, -1.5, 1.2), ease(t / T)), (0, 2, 1.12), None, .01, t)
     return f
 def s_gone():
     P, G = planter(); cam = Cam(32)
@@ -204,11 +204,11 @@ def s_swim():
     from island import Sea, duck
     riverday(); S = Sea(.035, '#2f9fb0', '#0f5f72', 300, 240); B = bankside(7, 26, 2, 110); G = Gary(1.45); gg = mat('ggf', '#ff8a2a', .3, coat=.5); [(_torus(.062, .013, (q * .088, -.178, .045), gg, G.head, (pi / 2, 0, q * .22))) for q in (1, -1)]; tube([(-.03, -.20, .05), (0, -.205, .055), (.03, -.20, .05)], .010, gg, G.head); d = duck(s=1.0); dz = d['root'] if isinstance(d, dict) else d; W = [(ball(R.uniform(.02, .05), (0, 0, -9), DM(), seg=10), R.random(), R.choice((-1, 1)), R.uniform(.6, 1.4)) for R in [RR(6)] for _ in range(60)]; cam = Cam(31)
     def f(t, T):
-        v = 2.6; S.put(t, v); B.location.x = -v * t * 1.0 + 6; w = t * 7.5; G.root.location = (.1, 1.4, -.12 + .03 * math.sin(w)); G.root.rotation_euler = (0, .05 * math.sin(w / 2), pi / 2 - .45); G.b.location = (0, 0, .20); G.b.rotation_euler = (1.30, 0, .10 * math.sin(w / 2))
+        v = 2.6; S.put(t, v); B.location.x = -v * t * 1.0 + 6; w = t * 7.5; G.root.location = (-.22, 1.5, -.12 + .03 * math.sin(w)); G.root.rotation_euler = (0, .05 * math.sin(w / 2), pi / 2 - .45); G.b.location = (0, 0, .20); G.b.rotation_euler = (1.30, 0, .10 * math.sin(w / 2))
         for i, q in ((0, 0), (1, pi)): u = math.sin(w / 2 + q); c = math.cos(w / 2 + q); G.j(i, -2.3 - .9 * u, .25 + .25 * c, .35); G.j(i + 2, .25 + .35 * math.sin(w + q), -.45, -.3)
         G.look(.55, -.05, .06 * math.sin(w / 2)); G.sleepy(.12 + .8 * blinkk(t, 1.9)); x = 1.35 - .95 * t; dz.location = (-x * 1.0 if 0 else 1.6 - 1.25 * t, 3.1, .02 + .02 * math.sin(t * 5)); dz.rotation_euler.z = -pi / 2 if 0 else dz.rotation_euler.z
-        for o, r, q, k in W: a = (t * 1.5 + r) % 1; o.location = (.35 - 2.0 * a, 1.4 + q * (.25 + .55 * a) * k, .05 + 1.1 * k * a - 1.5 * a * a)
-        cam.put(lerp((1.15, -2.25, .95), (.75, -1.95, .85), ease(t / T)), (.12, 1.5, .62), None, .02, t * 2)
+        for o, r, q, k in W: a = (t * 1.5 + r) % 1; o.location = (.05 - 2.0 * a, 1.5 + q * (.25 + .55 * a) * k, .05 + 1.1 * k * a - 1.5 * a * a)
+        cam.put(lerp((1.0, -2.7, 1.0), (.65, -2.4, .9), ease(t / T)), (.10, 1.5, .62), None, .02, t * 2)
     return f
 def diver(i=0, wet=True):
     p = person(skin=('#eab894', '#8a5636')[i], hair=('#8a5a2a', '#1a1210')[i], shirt='#2b3038', pants='#2b3038', shoes='#ffcf3a', style='short', face='sad'); lids(p); y = mat('dy', '#ffcf3a', .4, coat=.4); k = mat('dk', '#15171c', .4, coat=.3); ball((.172, .172, .135), (0, -.02, .235), k, p['head']); [cyl(.075, .42, (s * .085, -.17, .27), y, parent=p['body']) for s in (1, -1)]; [ball((.075, .075, .05), (s * .085, -.17, .48), y, p['body'], seg=20) for s in (1, -1)]; [ball((.085, .20, .022), (0, .16, -.415), y, q) for q in p['knees']]; M = p['mask'] = empty((0, 0, 0), p['head']); box((.235, .05, .115), (0, .160, .158), mat('dm', '#ff8a2a', .4), parent=M, bevel=.03); box((.195, .02, .085), (0, .180, .158), pane(.55, (.8, .95, 1, 1)), parent=M, bevel=.02); return p
@@ -247,9 +247,9 @@ def s_bag():
 def s_leaves():
     hill(); G = Gary(1.45, bag=False); b = sack(1.9); b.location = (0, .62, .02); M = LG(); L = []; R = RR(2)
     for i in range(34): o = blade(R.uniform(.25, .45), R.uniform(.05, .09), M[i % 3], .6); L.append((o, R.uniform(-1, 1), R.uniform(-1, .4), R.uniform(2.0, 3.6), R.uniform(0, .25)))
-    top = [blade(R.uniform(.35, .55), R.uniform(.07, .10), M[i % 3], .8, parent=b) for i in range(16)]; [(setattr(o, 'location', (.06 * math.cos(i * 2.4), .06 * math.sin(i * 2.4), .36)), setattr(o, 'rotation_euler', (0, .1, i * 2.4))) for i, o in enumerate(top)]; ml = blade(.42, .075, M[1], .5); cam = Cam(35)
+    top = [blade(R.uniform(.22, .34), R.uniform(.06, .08), M[i % 3], 1.0, parent=b) for i in range(16)]; [(setattr(o, 'location', (.06 * math.cos(i * 2.4), .06 * math.sin(i * 2.4), .36)), setattr(o, 'rotation_euler', (0, .1, i * 2.4))) for i, o in enumerate(top)]; ml = blade(.42, .075, M[1], .5); cam = Cam(35)
     def f(t, T):
-        G.up(t, 0, 1.45, .02); G.look(0, -.04, .08 * math.sin(t * 9)); G.sleepy(.28); [G.j(i, -1.9, -.02, -.85, -.30) for i in (0, 1)]; bpy.context.view_layer.update(); ml.location = G.head.matrix_world @ Vector((-.05, -.20, -.065)); ml.rotation_euler = (0, 1.3 + .12 * math.sin(t * 22), -.2)
+        G.up(t, 0, 1.45, .02); G.look(0, -.04, .08 * math.sin(t * 9)); G.sleepy(.28); [G.j(i, -1.0, .10, -.1) for i in (0, 1)]; bpy.context.view_layer.update(); ml.location = G.head.matrix_world @ Vector((-.05, -.20, -.065)); ml.rotation_euler = (0, 1.3 + .12 * math.sin(t * 22), -.2)
         for o, x, y, v, d in L: a = max(0, t - d + .1); o.location = (x * a * 1.1, .6 + y * a * .7, .85 + v * a - 3.2 * a * a); o.rotation_euler = (a * 5 * x, a * 6, x * 3)
         cam.put(lerp((.05, -1.5, 1.35), (.0, -1.35, 1.35), t / T), (0, 1.1, .98), None, .012, t * 2)
     return f
@@ -264,9 +264,9 @@ def s_cta():
     """Hanging around, in no hurry, with the officers still waiting."""
     riverday(); m = mat('hl', '#7fae48', .95, vary=.3, bump=.6, bump_scale=5); box((120, 120, .2), (0, 40, -.1), m); [tree((x, y, 0), h, None, i, ('#4f9a34', '#68b040')[i % 2]) for i, (x, y, h) in enumerate(((-5, 11, 6), (4.5, 13, 7), (0, 18, 7), (-9, 17, 7), (9, 18, 8)))]; bk = mat('bark', '#7a5232', .9, bump=.9, bump_scale=8, vary=.3); tube([(-2.6, 1.5, 1.95), (-1.2, 1.5, 2.06), (.2, 1.5, 2.04), (1.4, 1.5, 2.10), (2.8, 1.5, 2.25)], .075, bk, None, [1.3, 1.1, 1, .9, .8]); M = LG(); R = RR(5); [(lambda o, x: (setattr(o, 'location', (x, 1.5 + R.uniform(-.05, .1), 2.1)), setattr(o, 'rotation_euler', (R.uniform(-.5, .5), R.uniform(-.6, 1.2), R.uniform(0, 6)))))(blade(R.uniform(.25, .45), R.uniform(.04, .07), M[i % 3], .9), R.choice((R.uniform(-1.6, -.75), R.uniform(.75, 1.6)))) for i in range(44)]; G = Gary(1.35, bag=False); P = [cop(0), cop(1)]; H = [chair((x, 4.1, 0), pi) for x in (-.62, .62)]; d = donut(); d.scale = (1.25,) * 3; cam = Cam(32)
     def f(t, T):
-        G.root.location = (.42, 1.5, 1.42 + .01 * math.sin(t * 2)); G.root.rotation_euler = (0, .04 * math.sin(t * 1.4), pi / 2); G.b.location = (0, 0, 0); G.b.rotation_euler = (-1.42, 0, 0); G.j(0, -1.45, .06, .05); u = ease((t - .5) / 1.2); G.j(1, lerp(-1.5, -1.0, u), lerp(.0, 1.35, u), -.15 + .45 * math.sin(max(0, t - 1.5) * 2.4), 0); [G.j(i, -1.75, .05, .35) for i in (2, 3)]; G.look(.05, .02, .10 * math.sin(t * 1.5)); G.sleepy(.18 + .8 * blinkk(t, 1.3, 3.1))
+        G.root.location = (.42, 1.5, 1.42 + .01 * math.sin(t * 2)); G.root.rotation_euler = (0, .04 * math.sin(t * 1.4), pi / 2); G.b.location = (0, 0, 0); G.b.rotation_euler = (-1.42, 0, 0); G.j(0, -1.45, .06, .05); u = ease((t - .5) / 1.2); G.j(1, lerp(-1.5, -1.15, u), 0, -.10 + .40 * math.sin(max(0, t - 1.5) * 2.4), .75 * u); [G.j(i, -1.75, .05, .35) for i in (2, 3)]; G.look(.05, .02, .10 * math.sin(t * 1.5)); G.sleepy(.18 + .8 * blinkk(t, 1.3, 3.1))
         for i, p in enumerate(P): sit(p, .12, -1.5, 1.5); p['root'].location = ((-.62, .62)[i], 4.06, -.36); p['root'].rotation_euler.z = pi; p['head'].rotation_euler = (.10, .05 * math.sin(t * 2 + i), (.15, -.15)[i]); blink_p(p, t, (.9 + i * .6, 2.8)); arm(p, i, 1.0 + .12 * math.sin(t * 4), .0, 1.75); arm(p, 1 - i, .85, 0, .4)
-        d.location = hnd(P[0], 0) + Vector((0, -.06, .03)); d.rotation_euler.x = 1.2; cam.put(lerp((.15, -1.9, 1.35), (.0, -1.5, 1.35), ease(t / T)), (.02, 1.6, 1.30), None, .01, t)
+        d.location = hnd(P[0], 0) + Vector((0, -.06, .03)); d.rotation_euler.x = 1.2; cam.put(lerp((.15, -1.95, 2.05), (.0, -1.6, 2.05), ease(t / T)), (.02, 1.6, 1.22), None, .01, t)
     return f
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]; render_cli(a, SHOTS, lambda s: globals()['s_' + s](), FPS, FAST, {}, dict.fromkeys(SHOTS, 4))
