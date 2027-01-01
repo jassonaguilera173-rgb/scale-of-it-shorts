@@ -82,7 +82,8 @@ def s_gap():
     dr, kn = hall(True); lights(.9); e = eli(); area((-.7, -1.6, .7), (0, -.6, .1), .5, 9, '#c4d4ff'); area((0, 1.3, .7), (0, 0, .0), .4, 260, '#ffe2b0'); box((1.6, .04, 2.6), (0, .20, 1.46), mat('out', '#0a0f1c', .9)); box((3, 3, .04), (0, 1.6, -.02), mat('porch', '#b9b0a0', .8)); dr.location.z = .045; feet = [box((.12, .28, .16), (x, .34, .08), mat('shoe', '#0c0c10', .5), bevel=.03) for x in (-.16, .14)]; cam = Cam(30, 3.2)
     def f(t, D):
         stand(e, (.24, -.80, 0), pi, t); s1 = ease((t - 1.45) / .4); s2 = ease((t - 1.85) / .4); a, b = e['legs']
-        for l, s in ((a, s1), (b, s2)): l.location.y = .30 * s; l.location.z = .74 + .07 * math.sin(pi * s)
+        e['root'].location.y -= .15 * (s1 + s2)
+        for l, s in ((a, s1), (b, s2)): l.rotation_euler.x = math.asin((.30 * s - .15 * (s1 + s2)) / .74); l.location.z = .74 + .05 * math.sin(pi * s)
         feet[0].location.x = -.16 + .05 * ease((t - .5) / .3); feet[1].location.x = .14 + .05 * ease((t - .75) / .3)
         k = ease(t / D); cam.put(lerp((-.40, -2.35, .20), (-.32, -2.15, .18), k), (.03, 0, .22), (0, -.2, .05), .004, t)
     return f
