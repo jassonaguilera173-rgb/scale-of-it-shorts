@@ -146,3 +146,44 @@ def rig_tower(parent=None):
         for x, y in ((1, 1), (1, -1), (-1, -1), (-1, 1)): tube([(x * a, y * a, z0), (x * b, y * b, z1)], .17, T, g)
         for (x, y), (u, v) in (((1, 1), (1, -1)), ((1, -1), (-1, -1)), ((-1, -1), (-1, 1)), ((-1, 1), (1, 1))): tube([(x * a, y * a, z0), (u * b, v * b, z1)], .09, T, g); tube([(x * b, y * b, z1), (u * b, v * b, z1)], .09, T, g)
     box((2.4, 2.4, .5), (0, 0, 31.6), S, parent=g, bevel=.06); cyl(.22, 40, (0, 0, 10), mat('pipe', '#c8ccd0', .3, .9), parent=g); box((4, 3, 2.6), (-5, 3.6, 6.7), mat('cabin', '#f4f0e4', .6), parent=g, bevel=.1); box((2, .1, 1), (-5, 2.08, 7), mat('cwin', '#10222e', .05, coat=1), parent=g); [cyl(.9, 2.2, (4.5, y, 6.5), mat('tank', '#3f7fae', .4), parent=g) for y in (1.5, 4)]; return g
+
+# ---------- scruffy dog ----------
+TAN, GREY_, IVORY = (.50, .25, .09), (.20, .095, .04), (.90, .82, .68)
+def _dogcol(c, k=0):
+    n = noise.noise(Vector((c.x * 5, c.y * 5, c.z * 5))); return _mix(TAN, GREY_, _ss(-.1, .45, n + k))
+
+def dog_head(root, loc, children=26, density=1.0):
+    """Shaggy terrier head facing -Y: long muzzle, moustache, eyebrows, floppy ears (ears: pivots to swing)."""
+    head = empty(loc, root, 'dhead'); EY = (.105, -.198, .055)
+    hm = blob([((0, 0, .02), (.235, .235, .22)), ((0, -.20, -.06), (.115, .17, .095)), ((.06, -.28, -.085), (.07, .085, .06)), ((-.06, -.28, -.085), (.07, .085, .06)), ((0, -.22, -.14), (.08, .13, .045)), ((.1, -.1, -.05), (.12, .12, .12)), ((-.1, -.1, -.05), (.12, .12, .12))], .012, 5, 'dhm')
+    ring = lambda c: min(math.dist(c, (s * EY[0], EY[1], EY[2])) for s in (1, -1))
+    def col(c):
+        muz = _ss(-.20, -.27, c.y) * .9; blaze = _ss(.06, .02, abs(c.x)) * _ss(.0, .05, c.z); chin = _ss(-.08, -.13, c.z); return _mix(_mix(_dogcol(c), IVORY, max(muz, blaze, chin)), (.05, .025, .015), _ss(.085, .068, ring(c)) * .85)
+    def ln(c):
+        r = ring(c)
+        if r < .066 or math.dist(c, (0, -.375, -.035)) < .052: return 0
+        brow = _ss(.09, .12, c.z) * _ss(-.08, -.16, c.y); mst = _ss(-.05, -.10, c.z) * _ss(-.18, -.26, c.y); bridge = _ss(.07, .03, abs(c.x)) * _ss(-.16, -.24, c.y) * _ss(-.06, -.02, c.z); return max(.15, .62 + .38 * max(brow, mst) - .5 * bridge) * min(1, .3 + (r - .066) * 7)
+    fur(hm, int(4200 * density), .125, col, ln, children, 2); hm.parent = head; hv = [o for o in hm.children]
+    nose = mat('nose', '#120c0b', .22, coat=.8); ball((.045, .034, .034), (0, -.378, -.03), nose, head); dark = mat('mouth', '#2a0f0c', .6); tg = ball((.036, .05, .012), (0, -.30, -.165), mat('tongue', '#e0706a', .35, sss=.4), head, rot=(.5, 0, 0)); eyes, lids, ears = [], [], []; lm = mat('dlid', '#6b3c1a', .8)
+    for s in (1, -1):
+        r, l = eye(head, (s * EY[0], EY[1], EY[2]), .062, '#8a4a18', '#5a2c0e'); r.rotation_euler = (0, 0, s * .2); l.data.materials[0] = lm; eyes.append(r); lids.append(l)
+        p = empty((s * .17, .02, .16), head, 'dear'); g = blob([((s * .05, 0, .01), (.07, .055, .05)), ((s * .095, -.02, -.08), (.05, .075, .10)), ((s * .10, -.03, -.17), (.04, .065, .07))], .012, 5, 'dearm'); fur(g, int(900 * density), .10, lambda c: _mix(GREY_, TAN, _ss(-.2, .5, noise.noise(c * 9))), lambda c: .8, children, 4); g.parent = p; ears.append(p)
+    return head, lids, eyes, ears, tg
+
+def dog(stand=False, children=26, density=1.0):
+    """Scruffy dog facing -Y, about 1.3 units tall sitting. Returns root, head, tail, lids, eyes, ears, legs (standing only), tongue."""
+    root = empty(name='dog'); col = lambda c: _mix(_dogcol(c), IVORY, max(_ss(.16, .09, abs(c.x)) * _ss(.05, -.12, c.y) * _ss(.25, .35, c.z), _ss(.14, .09, c.z)) if not stand else max(_ss(.47, .40, c.z), _ss(-.28, -.36, c.y) * _ss(.72, .62, c.z)))
+    if not stand:
+        body = blob([((0, .16, .26), (.25, .29, .25)), ((0, .04, .48), (.18, .20, .32)), ((0, -.05, .72), (.13, .13, .18)), ((.10, -.15, .30), (.06, .07, .31)), ((-.10, -.15, .30), (.06, .07, .31)), ((.10, -.22, .05), (.08, .11, .055)), ((-.10, -.22, .05), (.08, .11, .055)), ((.21, .06, .2), (.12, .21, .19)), ((-.21, .06, .2), (.12, .21, .19)), ((.24, -.13, .05), (.08, .15, .052)), ((-.24, -.13, .05), (.08, .15, .052))], .016, 9, 'dbody')
+        fur(body, int(6000 * density), .12, col, lambda c: .25 + .75 * _ss(.05, .3, c.z), children); body.parent = root; legs = []; hl = (0, -.10, .98); tl = (0, .38, .10)
+    else:
+        body = blob([((0, .02, .56), (.17, .36, .155)), ((0, -.22, .57), (.165, .17, .18)), ((0, .26, .56), (.17, .17, .165)), ((0, -.36, .74), (.115, .13, .17))], .016, 9, 'dbody'); fur(body, int(5200 * density), .12, col, lambda c: .9, children, 5); body.parent = root; legs = []; first = None
+        for y, s in ((-.27, 1), (-.27, -1), (.29, 1), (.29, -1)):
+            p = empty((s * .10, y, .48), root, 'dleg'); legs.append(p)
+            if first is None: g = first = blob([((0, 0, -.05), (.075, .09, .13)), ((0, 0, -.25), (.05, .055, .18)), ((0, -.035, -.425), (.065, .09, .05))], .014, 8, 'dlegm'); fur(g, int(1000 * density), .085, lambda c: _mix(_dogcol(c), IVORY, _ss(-.24, -.32, c.z)), lambda c: .8 if c.z > -.3 else .45, children, 6)
+            else: g = _copy(first)
+            g.parent = p
+        hl = (0, -.50, .98); tl = (0, .42, .64)
+    head, lids, eyes, ears, tg = dog_head(root, hl, children, density); tr = empty(tl, root, 'dtail')
+    t = to_mesh(tube([(0, 0, 0), (0, .16, .06), (0, .26, .20), (0, .24, .36)], .045, None, tr, [1.1, 1, .9, .6])); fur(t, int(1000 * density), .13, lambda c: _mix(TAN, IVORY, _ss(.22, .34, c.z)), lambda c: 1, children, 3)
+    return dict(root=root, head=head, tail=tr, lids=lids, eyes=eyes, ears=ears, legs=legs, tongue=tg)
