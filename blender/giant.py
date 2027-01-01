@@ -122,7 +122,7 @@ def s_hand():
     return f
 
 def s_milk():
-    indoor(); W = World(.15); kitchen(W); k = kitten(); z = zoe(); W.add(z['root']); z['root'].location = (.37, .30, -.38); z['root'].rotation_euler.z = pi - .7; [setattr(l, 'rotation_euler', (1.5, 0, 0)) for l in z['legs']]; b = bowl(); W.add(b); b.location = (-.01, -.118, 0); b.scale = (.85, .85, .6); cam = Cam(32, 9); s0 = .15
+    indoor(); W = World(.15); kitchen(W); k = kitten(); z = zoe(); W.add(z['root']); z['root'].location = (.43, .30, -.38); z['root'].rotation_euler.z = pi - .7; [setattr(l, 'rotation_euler', (1.5, 0, 0)) for l in z['legs']]; b = bowl(); W.add(b); b.location = (-.01, -.118, 0); b.scale = (.85, .85, .6); cam = Cam(32, 9); s0 = .15
     def f(t, D):
         n = sum(.35 * 0 + ease((t - a) / .16) for a in (2.45, 2.95, 3.45)); h = s0 * 2 ** (n / 3); ov = sum(.07 * math.exp(-(t - a - .1) * 8) * math.sin((t - a) * 26) for a in (2.45, 2.95, 3.45) if t > a); W.set(h); k['root'].scale = (1 - ov, 1 - ov, 1 + ov * 1.6)
         d = ease(t / .4) * (1 - ease((t - 1.9) / .4)); k['head'].rotation_euler = (.75 * d + .06 * d * math.sin(t * 15), 0, .25 * (1 - d) * math.sin(t * 2)); k['head'].location = (0, -.06 - .14 * d, .93 - .27 * d); k['tail'].rotation_euler.z = .3 * math.sin(t * 3); blink(k, t, [2.2, 3.7]); z['head'].rotation_euler = (-.25, 0, .25); w = ease((t - 2.45) / .3); [setattr(a, 'rotation_euler', (.9 * (1 - w), -s * 2.2 * w, 0)) for a, s in zip(z['arms'], (1, -1))]
@@ -150,7 +150,7 @@ def s_n8():
     z = zoe('wow'); W.add(z['root']); z['root'].location = (.34, .55, -.42); z['root'].rotation_euler.z = pi; [setattr(l, 'rotation_euler', (1.5, 0, s * .2)) for l, s in zip(z['legs'], (1, -1))]; cam = Cam(33, 8)
     def f(t, D):
         k['head'].rotation_euler = (.08 + .03 * math.sin(t * 3), .1 * math.sin(t * 1.4), .18 * math.sin(t * 1.1)); k['tail'].rotation_euler.z = .25 * math.sin(t * 2.4); c = ease((t - 1.6) / .5) * 1.0
-        for l in k['lids']: l.rotation_euler.x = LID + (2.3 - LID) * c
+        for l in k['lids']: l.rotation_euler.x = LID + (1.5 - LID) * c
         k['root'].scale.z = 1 + .012 * math.sin(t * 5); z['head'].rotation_euler = (-.05, .25 + .06 * math.sin(t * 2.5), .15 * math.sin(t * 1.7)); z['arms'][0].rotation_euler = (0, -1.5 - .25 * math.sin(t * 5), 0); z['arms'][1].rotation_euler = (.9, 1.0, 0); z['root'].location.x = .36 + .05 * ease((t - 1) / 1); e = ease(t / D); W.cam(cam, lerp((.25, -2.6, .55), (.35, -3.3, .75), e), lerp((.1, .3, .40), (.1, .3, .25), e), (0, -.1, .6), .01, t)
     return f
 
@@ -225,7 +225,7 @@ def s_cuddle():
         h = blob([((s * .05, 0, .04), (.065, .04, .065)) for s in (1, -1)] + [((0, 0, -.01), (.07, .04, .06)), ((0, 0, -.06), (.035, .03, .05))], .008, 4, 'heart'); h.data.materials.append(ht); H.append(h)
     def f(t, D):
         e = ease((t - .2) / .9); k['head'].location = (0, -.06 - .14 * e, .93 - .25 * e); k['head'].rotation_euler = (.45 * e, .07 * math.sin(t * 1.6), .05 * math.sin(t)); c = ease((t - .6) / .5)
-        for l in k['lids']: l.rotation_euler.x = LID + (2.45 - LID) * c
+        for l in k['lids']: l.rotation_euler.x = LID + (1.6 - LID) * c
         k['root'].scale.z = 1 + .01 * math.sin(t * 5); k['tail'].rotation_euler.z = .2 * math.sin(t * 2); z['head'].rotation_euler = (.15, .12 * math.sin(t * 2), .1 * math.sin(t * 1.3)); w = ease((t - 1.2) / .5); [setattr(a, 'rotation_euler', (.3, -s * (.5 + .95 * w + .05 * math.sin(t * 5)), 0)) for a, s in zip(z['arms'], (1, -1))]
         for i, h in enumerate(H): q = (t - .9 - i * .42) / 1.6; h.location = (.36 * math.sin(i * 2.4 + 1) + .03 * math.sin(t * 4 + i), -.35, .75 + .55 * q); h.scale = (max(.001, .62 * ease(q * 4) * (1 - ease((q - .7) / .3))),) * 3 if 0 < q < 1 else (.001,) * 3
         q = ease(t / D); cam.put(lerp((.10, -1.15, .22), (.14, -1.9, .46), q), lerp((0, -.2, .24), (0, 0, .58), q), None, .006, t)

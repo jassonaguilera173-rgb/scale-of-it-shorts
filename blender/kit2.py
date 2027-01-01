@@ -187,3 +187,59 @@ def dog(stand=False, children=26, density=1.0):
     head, lids, eyes, ears, tg = dog_head(root, hl, children, density); tr = empty(tl, root, 'dtail')
     t = to_mesh(tube([(0, 0, 0), (0, .16, .06), (0, .26, .20), (0, .24, .36)], .045, None, tr, [1.1, 1, .9, .6])); fur(t, int(1000 * density), .13, lambda c: _mix(TAN, IVORY, _ss(.22, .34, c.z)), lambda c: 1, children, 3)
     return dict(root=root, head=head, tail=tr, lids=lids, eyes=eyes, ears=ears, legs=legs, tongue=tg)
+
+class World:
+    """Everything except a fixed-size animal, built in metres and scaled around it. h = the animal's real height in metres."""
+    def __init__(s, h, tall=1.25): s.tall = tall; s.g = empty(name='world'); s.set(h)
+    def set(s, h): s.k = s.tall / h; s.g.scale = (s.k,) * 3
+    def add(s, *obs):
+        for o in obs: o.parent = s.g
+        return obs[0]
+    def cam(s, c, loc, at, focus=None, *a): c.put(Vector(loc) * s.k, Vector(at) * s.k, None if focus is None else Vector(focus) * s.k, *a)
+
+def scarf(p, col='#e0222a', tail=True):
+    """Red scarf around a person's neck, or around a dog's (pass its dict)."""
+    m = mat('scarf', col, .9, bump=.6, bump_scale=70, sheen=.5); dogm = 'ears' in p; r = p['root']
+    if dogm: z, y, R_, t = (.80 if not p['legs'] else .80), (-.07 if not p['legs'] else -.42), .19, .052
+    else: z, y, R_, t = .85, 0, .085, .042
+    c = empty((0, y, z), r, 'scarf'); tube([(R_ * math.cos(a), R_ * .95 * math.sin(a), .012 * math.sin(3 * a)) for a in [2 * pi * i / 12 for i in range(13)]], t, m, c); f = empty((R_ * .5, -R_ * .9 if dogm else R_ * .9, -.01), c, 'flap')
+    if tail: s = -1 if dogm else 1; o = tube([(0, 0, 0), (.02, s * .05, -.10), (.03, s * .06, -.24)], t * .95, m, f, [1, 1.05, 1.15]); o.scale.y = .55
+    return f
+
+def sailship(parent=None, L=16):
+    """Small wooden sailing ship, bow towards -Y, waterline at z=0. Returns root, sails pivots."""
+    g = empty(parent=parent, name='ship'); W = mat('hullw', '#7a4a26', .6, bump=.6, bump_scale=2.5, vary=.25); T = mat('trimw', '#c98d4a', .55); vs, fs = [], []; n, k = 21, 11
+    for i in range(n):
+        u = i / (n - 1) * 2 - 1; w = 2.3 * (1 - abs(u) ** 2.6) ** .8 + .04; top = 1.5 + 1.4 * u * u; bot = -.8 + .9 * abs(u) ** 3
+        for j in range(k): a = pi * j / (k - 1); vs.append((-w * math.cos(a), u * L / 2 * (1 + .06 * (1 - math.sin(a))), top + (bot - top) * math.sin(a) ** .6))
+    for i in range(n - 1):
+        for j in range(k - 1): a = i * k + j; fs.append((a, a + 1, a + k + 1, a + k))
+    me = bpy.data.meshes.new('hull'); me.from_pydata(vs, [], fs); me.materials.append(W); o = bpy.data.objects.new('hull', me); bpy.context.collection.objects.link(o); o.parent = g; [setattr(p, 'use_smooth', True) for p in me.polygons]; q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .14
+    for s in (0, k - 1): tube([vs[i * k + s] for i in range(0, n, 2)], .12, T, g)
+    box((3.6, L * .78, .12), (0, 0, 1.2), T, parent=g); box((3.4, 2.6, 1.1), (0, L * .36, 2.1), W, parent=g, bevel=.1); S = mat('sail', '#fff3da', .9, bump=.25, bump_scale=2, sheen=.3); R_ = mat('sailr', '#d8433b', .9)
+    for y, H in ((-2.6, 10), (2.4, 11.5)):
+        cyl(.16, H, (0, y, H / 2 + 1), W, .09, g)
+        for z, w, h in ((3.2, 5.6, 3.6), (7.1, 4.2, 2.7)):
+            o = surface(lambda a, b: -.9 * (1 - (2 * a / w) ** 2) * math.sin(pi * min(1, max(0, b / h)) * .9 + .15), [w * (i / 12 - .5) for i in range(13)], [h * i / 10 for i in range(11)], R_ if (y > 0 and z > 7) else S, 'sail'); o.rotation_euler.x = pi / 2; o.location = (0, y - .2, z); o.parent = g; o.scale.z = -1; tube([(-w / 2 - .2, y - .2, z + h), (w / 2 + .2, y - .2, z + h)], .07, W, g)
+    tube([(0, -L / 2, 2.8), (0, -L / 2 - 3, 4)], .09, W, g); return g
+
+def steamer(parent=None, L=40, col='#22262b', fun=('#e0452e', 3)):
+    g = empty(parent=parent, name='steam'); b = blob([((0, y, .8), (3.2, 7, 2.2)) for y in (-L * .32, -L * .1, L * .12, L * .32)], .3, 4, 'sh'); b.data.materials.append(mat('shull', col, .5)); b.parent = g; W = mat('swhite', '#fbf6ea', .5); box((4.6, L * .62, 1.8), (0, 0, 3.5), W, parent=g, bevel=.15); box((3.6, L * .42, 1.5), (0, 0, 5.1), W, parent=g, bevel=.15); wn = mat('swin', '#1a2a38', .1, coat=1); [box((4.7, .7, .6), (0, -L * .27 + i * 1.6, 3.7), wn, parent=g) for i in range(int(L * .54 / 1.6))]
+    for i in range(fun[1]): y = (i - (fun[1] - 1) / 2) * 5; cyl(.85, 4.6, (0, y, 7.8), mat('sfun', fun[0], .45), parent=g); cyl(.88, .9, (0, y, 9.8), mat('sfunb', '#15171a', .5), parent=g)
+    return g
+
+def biplane(parent=None):
+    """Early biplane, nose towards -Y, 10 m wingspan. Returns root, propeller."""
+    g = empty(parent=parent, name='plane'); C = mat('canvas', '#fff0cf', .8, bump=.2, bump_scale=6); W = mat('strut', '#9a6534', .5); R_ = mat('pred', '#d8433b', .6)
+    for z in (0, 1.7): box((10, 1.7, .09), (0, 0, z), C, parent=g, bevel=.04)
+    for x in (-4.4, -2.6, -.9, .9, 2.6, 4.4): [cyl(.045, 1.7, (x, y, .85), W, parent=g) for y in (-.7, .7)]
+    for a, b in ((-4.4, -2.6), (2.6, 4.4), (-2.6, -.9), (.9, 2.6)): tube([(a, -.7, 0), (b, -.7, 1.7)], .015, W, g)
+    for x in (-.5, .5): tube([(x, .6, .2), (x * .7, 3.6, .9)], .05, W, g); tube([(x, .6, 1.6), (x * .7, 3.6, 1.2)], .05, W, g); tube([(x, -.6, .2), (x * .6, -2.9, .5)], .05, W, g); tube([(x * 1.5, -1.6, -.75), (x * 1.5, 1.6, -.75)], .05, W, g); tube([(x * 1.5, -.8, -.75), (x, -.5, 0)], .04, W, g); tube([(x * 1.5, .8, -.75), (x, .5, 0)], .04, W, g)
+    box((3.4, .9, .07), (0, -2.9, .5), C, parent=g, bevel=.03); box((.07, 1.1, 1.7), (0, 3.7, 1.0), R_, parent=g, bevel=.03); p = person('#f0c9a4', '#5a3a20', '#6b4a2a', '#3a3a3a', 'happy', scale=1.1); p['root'].parent = g; p['root'].location = (-.3, -.5, .05); p['root'].rotation_euler = (1.2, 0, pi); q = empty((1.6, 1.0, .9), g, 'prop'); box((.16, .05, 2.4), (0, 0, 0), W, parent=q); return g, q
+
+def carm(col='#e0452e', parent=None):
+    """Friendly rounded car, 4 m long along Y, nose towards -Y."""
+    g = empty(parent=parent, name='car'); P = mat('cpaint' + col, col, .25, coat=1); b = blob([((0, y, .62), (.88, 1.1, .36)) for y in (-1.15, 0, 1.15)] + [((0, .2, 1.05), (.72, 1.15, .42))], .06, 6, 'car'); b.data.materials.append(P); b.parent = g; G = mat('cglass', '#16242e', .05, coat=1); w = blob([((0, .2, 1.10), (.735, 1.02, .30))], .06, 3, 'cw'); w.data.materials.append(G); w.parent = g; K = mat('ctyre', '#1a1a1a', .85)
+    for x in (-.8, .8):
+        for y in (-1.25, 1.25): cyl(.34, .24, (x, y, .34), K, parent=g, rot=(0, pi / 2, 0)); cyl(.17, .26, (x, y, .34), mat('chub', '#d9dde0', .3, .8), parent=g, rot=(0, pi / 2, 0))
+    [ball((.13, .06, .1), (s * .55, -2.12, .68), mat('clamp', '#fff6d8', .2, emit=1.5), g) for s in (1, -1)]; [ball((.12, .05, .08), (s * .58, 2.14, .7), mat('ctail', '#ff3020', .3, emit=1), g) for s in (1, -1)]; return g
