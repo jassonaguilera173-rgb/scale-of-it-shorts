@@ -91,3 +91,16 @@ def cloud(loc, size, m, seed=0, parent=None):
     o.data.materials.append(m); o.location = loc; o.scale.z = .62; o.parent = parent; return o
 
 def cloud_mat(): return mat('cloud', '#ffffff', 1.0, sss=.6, emit=.12)
+
+def clone_p(p):
+    """Copy of a posed person that shares all meshes."""
+    m = {}
+    def cp(o):
+        n = o.copy(); m[o] = n; bpy.context.collection.objects.link(n)
+        for c in o.children: d = cp(c); d.parent = n
+        return n
+    cp(p['root']); f = lambda v: [m[x] for x in v] if isinstance(v, list) else m.get(v, v) if isinstance(v, bpy.types.Object) else v
+    return {k: f(v) for k, v in p.items()}
+
+def mug(parent=None, col='#4aa3e0'):
+    g = empty(parent=parent, name='mug'); m = mat('mug', col, .3, coat=.6); lathe([(0, -.05), (.04, -.05), (.042, .05), (.036, .05), (.034, -.04), (0, -.04)], m, parent=g, seg=32); _torus(.026, .006, (.05, 0, 0), m, g, (pi / 2, 0, 0)); return g
