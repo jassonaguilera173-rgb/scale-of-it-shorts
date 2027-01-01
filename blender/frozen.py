@@ -74,9 +74,9 @@ def step(C, t, move=1.0):
     for p, x, y, yaw, ph, v in C: dz = walk(p, ph + t, 1.7); d = 1.35 * v * t * move; p['root'].location = (x - math.sin(yaw) * d, y + math.cos(yaw) * d, (.15 if abs(x) > 4.4 else 0) + dz)
 
 def s_hook():
-    park(); p, q = me('sad', True), pal(); seated(p, -.36, yaw=pi - .1); seated(q, .40, yaw=pi + .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, .25); blink_p(q, 0, (9,)); b, ws = bird(); b.location = (.35, -.75, 1.95); b.rotation_euler.z = -1.0; ws[0].rotation_euler.y = -.6; ws[1].rotation_euler.y = .6; cam = Cam(33, 3.5)
+    park(); p, q = me('sad', True), pal(); seated(p, -.36, yaw=pi + .1); seated(q, .40, yaw=pi - .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, -.25); blink_p(q, 0, (9,)); cam = Cam(33, 3.5)
     def f(t, D):
-        k = ease((t - 2.5) / .4); pk = ease((t - 3.5) / .2) - ease((t - 3.85) / .2) + ease((t - 4.05) / .2) - ease((t - 4.5) / .25); p['head'].rotation_euler = (-.14 * (1 - k), .05 * math.sin(t), lerp(.12 * math.sin(t * 1.1), -.85, k)); arm(p, 0, .55 + .55 * pk, -.1 - .25 * pk, .75 - .25 * pk); arm(p, 1, .55, .08, .75); p['arms'][0].rotation_euler.z = -.75 * pk; p['body'].rotation_euler.x = .03 * math.sin(t * 2) - .05; blink_p(p, t, (.8, 2.55, 4.9)); e = ease(t / 2.6); m = ease((t - 2.5) / 2.2); cam.put(lerp(lerp((1.0, -1.75, 1.15), (.35, -2.7, 1.15), e), (-.15, -2.45, 1.15), m), lerp(lerp((.45, 0, 1.03), (.05, 0, .92), e), (.02, 0, .92), m), (.1, -.1, 1.0), .01, t)
+        k = ease((t - 2.5) / .4); pk = ease((t - 3.5) / .2) - ease((t - 3.85) / .2) + ease((t - 4.05) / .2) - ease((t - 4.5) / .25); p['head'].rotation_euler = (-.14 * (1 - k), .05 * math.sin(t), lerp(.12 * math.sin(t * 1.1), .85, k)); arm(p, 1, .55 + .75 * pk, .08, .75 - .45 * pk); arm(p, 0, .55, .08, .75); p['arms'][1].rotation_euler.z = .95 * pk; p['body'].rotation_euler.x = .03 * math.sin(t * 2) - .05; blink_p(p, t, (.8, 2.55, 4.9)); e = ease(t / 2.6); m = ease((t - 2.5) / 2.2); cam.put(lerp(lerp((1.0, -1.75, 1.15), (.35, -2.7, 1.15), e), (-.15, -2.45, 1.15), m), lerp(lerp((.45, 0, 1.03), (.05, 0, .92), e), (.02, 0, .92), m), (.1, -.1, 1.0), .01, t)
     return f
 
 TF = 2.32
@@ -157,41 +157,52 @@ def s_silence():
     return f
 
 def night_world(): w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground'); b.inputs[0].default_value = rgb('#02030a'); b.inputs[1].default_value = 1; return b
+def dimmer():
+    """Returns f(k): scales every glow in the scene (air haze, windows, lamps), so that the dark is really dark."""
+    L = []
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.node_tree else ()):
+            if n.type == 'EMISSION': L.append((n.inputs[1], n.inputs[1].default_value))
+            if n.type == 'BSDF_PRINCIPLED':
+                i = n.inputs['Emission Strength']
+                if i.is_linked: q = i.links[0].from_node; L.append((q.inputs[1], q.inputs[1].default_value))
+                elif i.default_value: L.append((i, i.default_value))
+    return lambda k: [setattr(i, 'default_value', v * k) for i, v in L]
 def suns_off():
     for o in list(bpy.data.objects):
         if o.type == 'LIGHT': bpy.data.objects.remove(o)
 
 def s_dark():
     """The day drains away; he walks on inside a small bubble of light, past frozen faces."""
-    C, cs, _ = cafe_street(20, 17); wn = bpy.context.scene.world.node_tree.nodes; bg = next(n for n in wn if n.type == 'BACKGROUND'); S = [o for o in bpy.data.objects if o.type == 'LIGHT']; E = [o.data.energy for o in S]; p = me('wow'); gl = pt((0, 0, 1.9), 0, '#ffd9a0', .25); cam = Cam(30, 4)
+    C, cs, _ = cafe_street(20, 17); wn = bpy.context.scene.world.node_tree.nodes; bg = next(n for n in wn if n.type == 'BACKGROUND'); S = [o for o in bpy.data.objects if o.type == 'LIGHT']; E = [o.data.energy for o in S]; dm = dimmer(); p = me('wow'); gl = pt((0, 0, 1.9), 0, '#ffd9a0', .25); cam = Cam(30, 4)
     for i, (x, y) in enumerate(((-1.05, 3.4), (1.1, 4.6), (-1.15, 6.2), (1.0, 7.6), (-.95, 9.0))): q = C[i][0]; q['root'].location = (x, y, 0); q['root'].rotation_euler.z = pi + (.5 if x < 0 else -.5)
     def f(t, D):
-        k = 1 - ease((t - .15) / 1.0); bg.inputs[1].default_value = .95 * k + .002; [setattr(o.data, 'energy', e * k) for o, e in zip(S, E)]; gl.data.energy = 75 * (1 - k); y = lerp(7.5, 2.4, t / D); stand(p); dz = walk(p, t, 1.55, .5); p['root'].location = (.05, y, dz); p['root'].rotation_euler.z = pi; gl.location = (.05, y - .55, 1.95); p['head'].rotation_euler = (0, 0, .75 * math.sin(t * 1.9)); arm(p, 0, .8, .1, .8); blink_p(p, t, (1.1, 2.9, 4.2)); cam.put((.35, y - 3.3, 1.35), (.0, y, 1.15), (0, y, 1.4), .015, t)
+        k = 1 - ease((t - .15) / 1.0); bg.inputs[1].default_value = .95 * k + .002; dm(k); [setattr(o.data, 'energy', e * k) for o, e in zip(S, E)]; gl.data.energy = 48 * (1 - k); y = lerp(7.5, 2.4, t / D); stand(p); dz = walk(p, t, 1.55, .5); p['root'].location = (.05, y, dz); p['root'].rotation_euler.z = pi; gl.location = (.05, y - .55, 1.95); p['head'].rotation_euler = (0, 0, .75 * math.sin(t * 1.9)); arm(p, 0, .8, .1, .8); blink_p(p, t, (1.1, 2.9, 4.2)); cam.put((.35, y - 3.3, 1.35), (.0, y, 1.15), (0, y, 1.4), .015, t)
     return f
 
 def dark_park(E=60):
-    park(); suns_off(); night_world(); return pt((0, -.9, 1.9), E, '#ffd9a0', .25)
+    park(); suns_off(); dimmer()(0); night_world(); return pt((0, -.9, 1.9), E, '#ffd9a0', .25)
 
 def s_friend():
     """Out of the dark: a raised hand, then a face. It's the friend."""
-    gl = dark_park(0); q = pal(); seated(q, .40, yaw=pi + .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, .25); blink_p(q, 0, (9,)); p = me('happy'); cam = Cam(32, 3.5)
+    gl = dark_park(0); q = pal(); seated(q, .40, yaw=pi - .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, -.25); blink_p(q, 0, (9,)); p = me('happy'); cam = Cam(32, 3.5)
     def f(t, D):
-        x = lerp(-2.6, -.62, min(1, t / 2.2)); w = ease((2.25 - t) / .25); stand(p); dz = walk(p, t, 1.6, .5 * w); p['root'].location = (x, -.75, dz); p['root'].rotation_euler.z = lerp(-pi / 2, -pi / 2 - .0, 0); gl.data.energy = 60; gl.location = (x + .45, -1.15, 1.9); k = ease((t - 2.1) / .3); p['head'].rotation_euler = (-.12 * k, .0, .15); arm(p, 0, lerp(.0, .9, k), .05, .5) if k > .05 else None; blink_p(p, t, (.7, 2.3, 3.2)); e = ease(t / 2.6); cam.put(lerp((-1.6, -3.9, 1.35), (-.15, -3.5, 1.2), e), lerp((-1.7, -.6, 1.1), (-.1, -.2, 1.0), e), (-.1, -.4, 1.1), .012, t)
+        x = lerp(-2.6, -.62, min(1, t / 2.2)); w = ease((2.25 - t) / .25); stand(p); dz = walk(p, t, 1.6, .5 * w); p['root'].location = (x, -.75, dz); p['root'].rotation_euler.z = lerp(-pi / 2, -pi / 2 - .0, 0); gl.data.energy = 52; gl.location = (x + .75, -1.25, 1.95); k = ease((t - 2.1) / .3); p['head'].rotation_euler = (-.12 * k, .0, .15); arm(p, 0, lerp(.0, .9, k), .05, .5) if k > .05 else None; blink_p(p, t, (.7, 2.3, 3.2)); e = ease(t / 2.6); cam.put(lerp((-1.6, -3.9, 1.35), (-.15, -3.5, 1.2), e), lerp((-1.7, -.6, 1.1), (-.1, -.2, 1.0), e), (-.1, -.4, 1.1), .012, t)
     return f
 
 def s_sit():
-    gl = dark_park(62); q = pal(); seated(q, .40, yaw=pi + .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, .25); blink_p(q, 0, (9,)); p = me('happy'); gl.location = (0, -1.3, 1.95); cam = Cam(34, 3.5)
+    gl = dark_park(62); q = pal(); seated(q, .40, yaw=pi - .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, -.25); blink_p(q, 0, (9,)); p = me('happy'); gl.location = (0, -1.3, 1.95); cam = Cam(34, 3.5)
     def f(t, D):
-        k = ease((t - .1) / .55); s = 1 - .05 * math.exp(-max(0, t - .65) * 9) * (t > .65); [(setattr(p['legs'][i], 'rotation_euler', (1.5 * k, 0, (-.07, .07)[i])), setattr(p['knees'][i], 'rotation_euler', (-1.45 * k, 0, 0))) for i in (0, 1)]; p['root'].location = (-.36, lerp(-.42, 0, k), lerp(0, -.30, k)); p['root'].rotation_euler.z = pi - .1; p['body'].rotation_euler.x = -.5 * math.sin(pi * k) - .05; arm(p, 0, .55, .05, .75); arm(p, 1, .55, .05, .75); u = ease((t - .95) / .35); p['head'].rotation_euler = (-.05, .10 * u, -.75 * u * (1 - ease((t - 1.75) / .35))); blink_p(p, t, (1.0, 1.85)); cam.put(lerp((.1, -3.0, 1.15), (0, -2.5, 1.12), ease(t / D)), (.02, 0, .93), (0, -.1, 1.0), .01, t)
+        k = ease((t - .1) / .55); s = 1 - .05 * math.exp(-max(0, t - .65) * 9) * (t > .65); [(setattr(p['legs'][i], 'rotation_euler', (1.5 * k, 0, (-.07, .07)[i])), setattr(p['knees'][i], 'rotation_euler', (-1.45 * k, 0, 0))) for i in (0, 1)]; p['root'].location = (-.36, lerp(-.42, 0, k), lerp(0, -.30, k)); p['root'].rotation_euler.z = pi + .1; p['body'].rotation_euler.x = -.5 * math.sin(pi * k) - .05; arm(p, 0, .55, .05, .75); arm(p, 1, .55, .05, .75); u = ease((t - .95) / .35); p['head'].rotation_euler = (-.05, .10 * u, .75 * u * (1 - ease((t - 1.75) / .35))); blink_p(p, t, (1.0, 1.85)); cam.put(lerp((.1, -3.0, 1.15), (0, -2.5, 1.12), ease(t / D)), (.02, 0, .93), (0, -.1, 1.0), .01, t)
     return f
 
 def s_years():
     """Ten years in three seconds: hair and beard grow while the friend stays mid-wave. Then daylight snaps back."""
-    park(); S = [o for o in bpy.data.objects if o.type == 'LIGHT']; E = [o.data.energy for o in S]; bg = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'BACKGROUND'); gl = pt((0, -1.3, 1.95), 62, '#ffd9a0', .25); q = pal(); seated(q, .40, yaw=pi + .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, .25); blink_p(q, 0, (9,)); a, b = me('happy'), me('sad', True); [seated(p, -.36, yaw=pi - .1) for p in (a, b)]; cam = Cam(40, 3)
+    park(); S = [o for o in bpy.data.objects if o.type == 'LIGHT']; E = [o.data.energy for o in S]; dm = dimmer(); bg = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'BACKGROUND'); gl = pt((0, -1.3, 1.95), 62, '#ffd9a0', .25); q = pal(); seated(q, .40, yaw=pi - .12); wave(q, 0, .4); arm(q, 1, .55, .1, .7); q['head'].rotation_euler = (0, -.08, -.25); blink_p(q, 0, (9,)); a, b = me('happy'), me('sad', True); [seated(p, -.36, yaw=pi + .1) for p in (a, b)]; cam = Cam(40, 3)
     def show(p, on): [setattr(o, 'hide_render', not on) for o in p['root'].children_recursive if o.type != 'EMPTY']
     def f(t, D):
         g = ease((t - .35) / 1.5); old = g > .22; show(a, not old); show(b, old); p = b if old else a; fl = 1 + .18 * math.sin(t * 31) * (.2 < t < 2.0); [arm(p, i, .55, .06, .75) for i in (0, 1)]; n = .5 * math.sin(t * 9) * (t < 2.0); p['head'].rotation_euler = (-.10 + .1 * math.sin(t * 13) * (t < 2), 0, n if t < 2.0 else -.0); b['beard'].scale.z = lerp(.35, 1.3, ease((g - .2) / .8)); b['beard'].scale.x = lerp(.8, 1, g); [setattr(o, 'hide_render', True) for o in p['lids']]; blink_p(p, t, (2.45,)) if t > 2 else None
-        k = ease((t - 2.55) / .12); bg.inputs[1].default_value = .95 * k + .002; [setattr(o.data, 'energy', e * k) for o, e in zip(S, E)]; gl.data.energy = 62 * (1 - k) * fl; e = ease(t / D); cam.put(lerp((.0, -2.7, 1.15), (-.10, -2.35, 1.15), e), lerp((.02, 0, 1.0), (.0, 0, 1.02), e), (-.2, -.1, 1.1), .008, t)
+        k = ease((t - 2.55) / .12); bg.inputs[1].default_value = .95 * k + .002; dm(k); [setattr(o.data, 'energy', e * k) for o, e in zip(S, E)]; gl.data.energy = 62 * (1 - k) * fl; e = ease(t / D); cam.put(lerp((.0, -2.7, 1.15), (-.10, -2.35, 1.15), e), lerp((.02, 0, 1.0), (.0, 0, 1.02), e), (-.2, -.1, 1.1), .008, t)
     return f
 
 def s_splash():
@@ -205,11 +216,11 @@ def s_splash():
 
 def s_blinks():
     """The friend finishes the wave, turns, and stares."""
-    L = park(); L0 = [tuple(o.location) for o in L]; p = me('happy', True); q, q2 = pal('happy'), pal('wow'); [seated(a, .40, yaw=pi + .12) for a in (q, q2)]; seated(p, -.36, yaw=pi - .1); cam = Cam(36, 3.2)
+    L = park(); L0 = [tuple(o.location) for o in L]; p = me('happy', True); q, q2 = pal('happy'), pal('wow'); [seated(a, .40, yaw=pi - .12) for a in (q, q2)]; seated(p, -.36, yaw=pi + .1); cam = Cam(36, 3.2)
     def show(a, on): [setattr(o, 'hide_render', not on) for o in a['root'].children_recursive if o.type != 'EMPTY']
     def f(t, D):
         for o, l in zip(L, L0): o.location = (l[0] + .15 * math.sin(t * 2 + l[2] * 5), l[1], max(.04, l[2] - .45 * t)); o.rotation_euler.x += .15
-        tn = ease((t - .75) / .3); w = t > .85; show(q, not w); show(q2, w); a = q2 if w else q; dn = ease((t - .7) / .35); arm(a, 0, lerp(2.9, .9, dn), lerp(-(.5 + .22 * math.sin(.4 + t * 12)), .15, dn), lerp(.12, 1.0, dn)); arm(a, 1, .55, .1, .7); a['head'].rotation_euler = (-.02, .12 * tn * math.sin(t * 2.2), lerp(.25, 1.05, tn)); blink_p(a, t, (.22, .48, 1.5)); u = ease((t - .35) / .3); p['head'].rotation_euler = (-.0, -.08, -.85 * u); [arm(p, i, .55, .06, .75) for i in (0, 1)]; sh = ease((t - 1.8) / .25); arm(p, 0, .55 + .25 * sh, .45 * sh + .05, .75 + .6 * sh); arm(p, 1, .55 + .25 * sh, .45 * sh + .05, .75 + .6 * sh); blink_p(p, t, (.4, 1.3, 2.4)); cam.put(lerp((.15, -2.7, 1.15), (.0, -2.25, 1.15), ease(t / D)), (.02, 0, .98), (0, -.1, 1.0), .008, t)
+        tn = ease((t - .75) / .3); w = t > .85; show(q, not w); show(q2, w); a = q2 if w else q; dn = ease((t - .7) / .35); arm(a, 0, lerp(2.9, .9, dn), lerp(-(.5 + .22 * math.sin(.4 + t * 12)), .15, dn), lerp(.12, 1.0, dn)); arm(a, 1, .55, .1, .7); a['head'].rotation_euler = (-.02, .12 * tn * math.sin(t * 2.2), lerp(-.25, -1.05, tn)); blink_p(a, t, (.22, .48, 1.5)); u = ease((t - .35) / .3); p['head'].rotation_euler = (-.0, -.08, .85 * u); [arm(p, i, .55, .06, .75) for i in (0, 1)]; sh = ease((t - 1.8) / .25); arm(p, 0, .55 + .25 * sh, .45 * sh + .05, .75 + .6 * sh); arm(p, 1, .55 + .25 * sh, .45 * sh + .05, .75 + .6 * sh); blink_p(p, t, (.4, 1.3, 2.4)); cam.put(lerp((.15, -2.7, 1.15), (.0, -2.25, 1.15), ease(t / D)), (.02, 0, .98), (0, -.1, 1.0), .008, t)
     return f
 
 def s_anywhere():
@@ -225,10 +236,10 @@ def s_anywhere():
 
 def s_cta():
     """Both look at us and wave; the friend tugs the beard."""
-    L = park(True); L0 = [tuple(o.location) for o in L]; p, q = me('happy', True), pal(); seated(p, -.33, yaw=pi - .1); seated(q, .33, yaw=pi + .1); cam = Cam(35, 3.2)
+    L = park(True); L0 = [tuple(o.location) for o in L]; p, q = me('happy', True), pal(); seated(p, -.33, yaw=pi + .1); seated(q, .33, yaw=pi - .1); cam = Cam(35, 3.2)
     def f(t, D):
         for o, l in zip(L, L0): o.location = (l[0] + .15 * math.sin(t * 2 + l[2] * 5), l[1], max(.04, l[2] - .3 * t)); o.rotation_euler.x += .08
-        k = ease((t - 2.1) / .3); tg = ease((t - .4) / .3) - ease((t - 1.9) / .3); pl = tg * (.5 + .5 * math.sin(t * 9)); arm(q, 1, lerp(.55, 1.45, tg), .05, lerp(.7, .55, tg)); q['arms'][1].rotation_euler.z = .55 * tg; arm(q, 0, lerp(.55, 2.9, k), lerp(.06, -(.5 + .22 * math.sin(t * 11)), k), lerp(.7, .1, k)); arm(p, 0, .55, .06, .75); arm(p, 1, lerp(.55, 2.9, k), lerp(.06, -(.5 + .22 * math.sin(t * 11 + 1)), k), lerp(.75, .1, k)); p['beard'].scale.z = 1.25 + .25 * pl; q['head'].rotation_euler = (-.05 * tg, .08 * math.sin(t * 3), .8 * tg); p['head'].rotation_euler = (-.10 * pl, .08 * math.sin(t * 3 + 1), -.55 * tg); [blink_p(a, t, (.3 + i * .1, 2.1, 3.9)) for i, a in enumerate((p, q))]; cam.put(lerp((.1, -2.4, 1.15), (0, -2.75, 1.15), ease(t / D)), (0, 0, .98), (0, -.1, 1.0), .008, t)
+        k = ease((t - 2.1) / .3); tg = ease((t - .4) / .3) - ease((t - 1.9) / .3); pl = tg * (.5 + .5 * math.sin(t * 9)); arm(q, 0, lerp(.55, 1.45, tg), .05, lerp(.7, .55, tg)); q['arms'][0].rotation_euler.z = -.80 * tg; arm(q, 1, lerp(.55, 2.9, k), lerp(.06, -(.5 + .22 * math.sin(t * 11)), k), lerp(.7, .1, k)); arm(p, 1, .55, .06, .75); arm(p, 0, lerp(.55, 2.9, k), lerp(.06, -(.5 + .22 * math.sin(t * 11 + 1)), k), lerp(.75, .1, k)); p['beard'].scale.z = 1.25 + .25 * pl; q['head'].rotation_euler = (-.05 * tg, .08 * math.sin(t * 3), -.8 * tg); p['head'].rotation_euler = (-.10 * pl, .08 * math.sin(t * 3 + 1), .55 * tg); [blink_p(a, t, (.3 + i * .1, 2.1, 3.9)) for i, a in enumerate((p, q))]; cam.put(lerp((.1, -2.4, 1.15), (0, -2.75, 1.15), ease(t / D)), (0, 0, .98), (0, -.1, 1.0), .008, t)
     return f
 
 if __name__ == '__main__':
