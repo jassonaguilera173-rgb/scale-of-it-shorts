@@ -13,7 +13,7 @@ from kit2 import surface
 from beaver import puffy, peaks
 from mathutils import Matrix
 FPS = 24
-SHOTS = {'core': 2.9, 'cut': 2.5, 'floor': 2.3, 'doug': 1.3, 'house': 1.9, 'wall': 2.6, 'sink': 2.5, 'base': 2.3, 'drill': 3.6, 'fast': 2.0, 'hot': 3.2, 'rude': 2.0, 'across': 2.6, 'pop': 2.6, 'sheep': 2.1, 'back': 1.9, 'wait': 2.5, 'up': 2.1, 'hi': 1.5, 'bye': 2.3, 'cta': 3.3}
+SHOTS = {'core': 2.15, 'cut': 2.0, 'floor': 2.6, 'doug': 1.3, 'house': 2.1, 'wall': 2.25, 'sink': 2.0, 'base': 1.6, 'drill': 4.15, 'fast': 1.35, 'hot': 3.6, 'rude': 1.5, 'across': 1.4, 'pop': 2.35, 'sheep': 2.75, 'back': 1.85, 'wait': 3.45, 'up': 1.9, 'hi': 1.0, 'bye': 2.0, 'cta': 3.0}
 FAST = {'sink', 'base', 'fast', 'pop', 'back', 'up', 'bye'}
 RR = lambda s: random.Random(s)
 bl = lambda k, d=.1: max(0, 1 - abs(k) / d)
@@ -176,7 +176,7 @@ def s_pop():
 def s_sheep():
     """Tough crowd."""
     field(); sh = sheep(1.2); d = Doug(.95); cam = Cam(33)
-    def f(t, T): k = ease((t - .9) / .2); d.pose(t, -.50, 3.05, .30 + .05 * math.sin(t * 4), .35, 0, 1 + .06 * k, 0, .25 + .55 * k, (.2 + .9 * k, .2 + .9 * k), (.35, -.1), .5 * k, (.5, 1.8), 1); sh['root'].location = (.50, 3.05, 0); sh['root'].rotation_euler.z = .30; sh['head'].rotation_euler = (-.05, .06 * math.sin(t * 2), -.25); j = math.sin(t * 9); sh['jaw'].location = (.022 * j, -.150, -.092 + .010 * abs(j)); [setattr(o, 'rotation_euler', (0, .1 * j, .12 * j)) for o in sh['grass']]; [setattr(e, 'scale', (1, 1, .55 * (1 - .8 * bl(t - 1.55, .12)))) for e in sh['eyes']]; cam.put(lerp((.15, -.4, 1.0), (.02, .0, 1.0), ease(t / T)), (.02, 3, .80), None, .006, t)
+    def f(t, T): k = ease((t - 1.7) / .2); d.pose(t, -.50, 3.05, .30 + .05 * math.sin(t * 4), .35, 0, 1 + .06 * k, 0, .25 + .55 * k, (.2 + .9 * k, .2 + .9 * k), (.35, -.1), .5 * k, (.5, 1.8), 1); sh['root'].location = (.50, 3.05, 0); sh['root'].rotation_euler.z = .30; sh['head'].rotation_euler = (-.05, .06 * math.sin(t * 2), -.25); j = math.sin(t * 9); sh['jaw'].location = (.022 * j, -.150, -.092 + .010 * abs(j)); [setattr(o, 'rotation_euler', (0, .1 * j, .12 * j)) for o in sh['grass']]; [setattr(e, 'scale', (1, 1, .55 * (1 - .8 * bl(t - 1.55, .12)))) for e in sh['eyes']]; cam.put(lerp((.15, -.4, 1.0), (.02, .0, 1.0), ease(t / T)), (.02, 3, .80), None, .006, t)
     return f
 def s_back():
     """He forgot about the ground, too."""

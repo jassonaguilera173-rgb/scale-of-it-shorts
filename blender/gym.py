@@ -9,7 +9,7 @@ from pizza import text
 from beards import hnd, cam_face
 from mathutils import Matrix, Euler
 FPS = 24
-SHOTS = {'flop': 3.2, 'push': 2.8, 'strong': 2.3, 'meet': 2.0, 'carry': 2.4, 'car': 1.7, 'ignored': 1.5, 'machine': 2.0, 'press': 1.5, 'double': 1.9, 'scale': 2.6, 'again': 1.8, 'cat': 1.0, 'dog': 1.0, 'man': 1.5, 'legs': 1.8, 'breath': 2.0, 'tubes': 2.6, 'stares': 2.8, 'small': 2.2, 'shrink': 1.2, 'lunch': 2.8, 'cta': 3.0}
+SHOTS = {'flop': 3.5, 'push': 2.2, 'strong': 3.1, 'meet': 1.9, 'carry': 2.8, 'car': 1.65, 'ignored': 1.6, 'machine': 1.5, 'press': 1.5, 'double': 2.3, 'scale': 2.6, 'again': 3.5, 'cat': 0.5, 'dog': 0.7, 'man': 1.0, 'legs': 1.45, 'breath': 1.75, 'tubes': 2.6, 'stares': 2.75, 'small': 2.25, 'shrink': 1.0, 'lunch': 2.8, 'cta': 3.0}
 FAST = {'press', 'double', 'again', 'legs', 'shrink'}
 RR = lambda s: random.Random(s)
 bl = lambda k, d=.1: max(0, 1 - abs(k) / d)
@@ -139,8 +139,8 @@ def s_again():
     """One more won't hurt."""
     gym(2.2); v, B = vending(0, 0); v.scale = (2.2,) * 3; v.location = (.48, 4.0, 0); g = Gus(.62); b = B[0]; y0 = b.location.y; L = growrings(); cam = Cam(33)
     def f(t, T):
-        n = [.35, 1.05]; k = max(bl(t - a, .11) for a in n); s = .56 + .20 * ease((t - .42) / .12) + .22 * ease((t - 1.12) / .12); g.s = s; g.pose(t, -.34, 3.38, 0, 2.3, .44, .40, feet={1: g.at((-.03, 3.90 - .12 * (1 - k), .66), -.34, 3.38, 0, 2.3)}, hp=-.1, hy=-.75, mouth=.6 + .3 * k, brow=-.3, blinks=(.75, 1.5)); b.location.y = y0 + .014 * k
-        for i, o in enumerate(L[:2]): u = (t - n[i] - .05) / .5; r = .3 + 1.1 * max(0, u); o.location = (-.34, 3.38, .35); o.scale = (r, r, r); o.hide_render = not 0 < u < 1
+        n = [.6, 1.3, 2.4]; k = max(bl(t - a, .11) for a in n); s = .56 + sum(.14 * ease((t - a - .07) / .12) for a in n); g.s = s; g.pose(t, -.34, 3.38, 0, 2.3, .44, .40, feet={1: g.at((-.03, 3.90 - .12 * (1 - k), .66), -.34, 3.38, 0, 2.3)}, hp=-.1, hy=-.75, mouth=.6 + .3 * k, brow=-.3, blinks=(.95, 1.9, 3.0)); b.location.y = y0 + .014 * k
+        for i, o in enumerate(L[:2]): u = (t - (n[i] if i == 0 or t < 2.3 else n[2]) - .05) / .5; r = .3 + 1.1 * max(0, u); o.location = (-.34, 3.38, .35); o.scale = (r, r, r); o.hide_render = not 0 < u < 1
         cam.put(lerp((.35, -.1, 1.15), (.1, -.25, 1.05), ease(t / T)), (-.05, 4, .68), None, .006 + .02 * k, t)
     return f
 def sizer(other, s, h, cap):
