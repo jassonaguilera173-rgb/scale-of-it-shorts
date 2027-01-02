@@ -10,7 +10,7 @@ from bees import face_
 from tooth import glints, burst, gold, place, hnd, fill
 from chair import airliner
 FPS = 24
-SHOTS = {'stuck': 3.3, 'forty': 2.5, 'five': 2.0, 'any': 1.4, 'look': 1.7, 'some': 1.1, 'beep1': 2.1, 'beep2': 2.1, 'line': 3.1, 'steel': 3.3, 'spread': 2.2, 'run': 1.3, 'lie': 2.0, 'mount': 2.8, 'lucky': 1.2, 'final': 2.0, 'don': 1.8, 'sprint': 2.3, 'shops': 1.3, 'over': 1.3, 'slide': 1.5, 'made': 1.0, 'horse': 2.9, 'cta': 3.0}
+SHOTS = {'stuck': 3.083, 'forty': 3.625, 'five': 1.833, 'any': 1.208, 'look': 1.833, 'some': 1.042, 'beep1': 1.75, 'beep2': 1.75, 'line': 3.417, 'steel': 3.667, 'spread': 2.167, 'run': 1.75, 'lie': 1.542, 'mount': 2.958, 'lucky': 1, 'final': 2.042, 'don': 1.708, 'sprint': 1.917, 'shops': 1.125, 'over': 1.25, 'slide': 1.792, 'made': 0.958, 'horse': 3.375, 'cta': 3.292}
 FAST = {'beep1', 'beep2', 'spread', 'run', 'lie', 'mount', 'don', 'sprint', 'shops', 'over', 'slide'}
 # ---------- armour ----------
 def steel(): return mat('stl', '#c6d0dc', .26, .55, coat=.5, emit=.07)

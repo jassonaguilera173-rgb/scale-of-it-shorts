@@ -9,7 +9,7 @@ from penguin import paint, board
 from bees import face_
 from tooth import glints, burst, gold, place, hnd, fill
 FPS = 24
-SHOTS = {'full': 3.3, 'out': 2.7, 'bill': 2.4, 'biscuit': 2.0, 'night': 2.3, 'wire': 2.5, 'tiny': 2.3, 'working': 1.3, 'math': 1.7, 'need': 3.6, 'once': 3.0, 'gets': 1.3, 'shelves': 1.4, 'switch': 1.1, 'lights': .7, 'fridge': .7, 'music': .8, 'glory': 2.0, 'snack': 1.9, 'alldo': 1.6, 'day': 3.5, 'fifty': 3.7, 'pays': 1.5, 'cta': 3.2}
+SHOTS = {'full': 3.292, 'out': 2.417, 'bill': 2.333, 'biscuit': 1.792, 'night': 1.667, 'wire': 3.042, 'tiny': 2.417, 'working': 1.042, 'math': 1.625, 'need': 2.75, 'once': 3.583, 'gets': 0.917, 'shelves': 1.167, 'switch': 1.292, 'lights': 0.583, 'fridge': 0.708, 'music': 0.958, 'glory': 1.833, 'snack': 2.042, 'alldo': 1.167, 'day': 4.167, 'fifty': 3.708, 'pays': 1.458, 'cta': 3.292}
 FAST = {'full', 'night', 'once', 'shelves', 'music', 'glory', 'working'}
 # ---------- cast ----------
 COLS = ('#e89a4a', '#f6e4c8', '#b87a4e', '#d8b48a')

@@ -11,7 +11,7 @@ from bees import face_
 from tooth import glints, burst, gold, place, hnd, fill
 from lemon import mural
 FPS = 24
-SHOTS = {'bury': 3.3, 'asked': 2.6, 'lamp': 2.3, 'rub': 1.2, 'genie': 1.7, 'wish': 2.0, 'coins': 1.2, 'whatever': 1.0, 'plink': 1.9, 'all': 1.8, 'mountain': 3.1, 'tons': 2.7, 'stack': 3.7, 'bank': 2.0, 'count': 1.6, 'years': 3.1, 'worst': 1.6, 'mint': 3.1, 'lost': 2.3, 'change': 1.8, 'cta': 3.6}
+SHOTS = {'bury': 3.292, 'asked': 2.542, 'lamp': 2.417, 'rub': 1.042, 'genie': 1.25, 'wish': 1.917, 'coins': 1.25, 'whatever': 1, 'plink': 1.958, 'all': 1.417, 'mountain': 3.458, 'tons': 2.75, 'stack': 3.583, 'bank': 1.208, 'count': 1.208, 'years': 3.958, 'worst': 1.292, 'mint': 4.167, 'lost': 2.375, 'change': 1.833, 'cta': 3.292}
 FAST = {'bury', 'all', 'plink', 'mint', 'bank'}
 # ---------- coins ----------
 COP = ('#d07a3c', '#b8622c', '#e09450')
@@ -152,7 +152,7 @@ def barrow(par=None):
 def s_bank():
     """Delivery."""
     bankroom(); c = clerk(); place(c, 0, 1.20, pi); p = ray('happy'); g, w = barrow(); R = random.Random(5); F = [penny(.055, None, i) for i in range(14)]; V = [(R.uniform(-.5, .5), R.uniform(-.2, 1.2), R.uniform(1.6, 2.8)) for _ in F]; cam = Cam(38)
-    def f(t, D): k = 1 - (1 - min(1, t / 1.05)) ** 1.6; x = lerp(-3.4, -.55, k); b = math.exp(-max(0, t - 1.05) * 6) * (t > 1.05); g.location = (x + .15, -.35, .02 * abs(math.sin(t * 18)) * (k < 1)); g.rotation_euler = (-.14 * (k < 1) - .0 + .22 * b, 0, -pi / 2); w.rotation_euler.x = -x * 7; z = walk(p, t, 2.6) if k < 1 else 0; k >= 1 and stand(p); place(p, x - .82, -.35, -pi / 2 - .9 * ease((t - 1.3) / .3), z); [arm(p, i, .75, .05, .15) for i in (0, 1)]; k >= 1 and arm(p, 1, .75 + .4 * ease((t - 1.3) / .2), .1, .6); [setattr(o, 'location', (x + .15 + vx * u, -.35 - .2 * u, max(.03, .85 + vz * u - 4.9 * u * u)) if u > 0 else (0, 0, -9)) or setattr(o, 'rotation_euler', (u * 11, u * 7, 0)) for o, (vy, vx, vz) in zip(F, V) for u in [t - 1.05]]; [arm(c, i, .6, .05, .9) for i in (0, 1)]; c['head'].rotation_euler = (-.05 - .16 * ease((t - 1.1) / .2), 0, .30 * (1 - 0)); blink_p(c, t, (1.2, 1.4)); blink_p(p, t, (1.5,)); cam.put(lerp((.15, -4.9, 1.65), (.0, -4.5, 1.6), ease(t / D)), (-.35, .3, 1.28), None, .008 + .03 * b, t)
+    def f(t, D): k = 1 - (1 - min(1, t / .85)) ** 1.6; x = lerp(-3.4, -.55, k); b = math.exp(-max(0, t - .85) * 6) * (t > .85); g.location = (x + .15, -.35, .02 * abs(math.sin(t * 18)) * (k < 1)); g.rotation_euler = (-.14 * (k < 1) - .0 + .22 * b, 0, -pi / 2); w.rotation_euler.x = -x * 7; z = walk(p, t, 2.6) if k < 1 else 0; k >= 1 and stand(p); place(p, x - .82, -.35, -pi / 2 - .9 * ease((t - 1.3) / .3), z); [arm(p, i, .75, .05, .15) for i in (0, 1)]; k >= 1 and arm(p, 1, .75 + .4 * ease((t - 1.3) / .2), .1, .6); [setattr(o, 'location', (x + .15 + vx * u, -.35 - .2 * u, max(.03, .85 + vz * u - 4.9 * u * u)) if u > 0 else (0, 0, -9)) or setattr(o, 'rotation_euler', (u * 11, u * 7, 0)) for o, (vy, vx, vz) in zip(F, V) for u in [t - .85]]; [arm(c, i, .6, .05, .9) for i in (0, 1)]; c['head'].rotation_euler = (-.05 - .16 * ease((t - 1.1) / .2), 0, .30 * (1 - 0)); blink_p(c, t, (1.2, 1.4)); blink_p(p, t, (1.5,)); cam.put(lerp((.15, -4.9, 1.65), (.0, -4.5, 1.6), ease(t / D)), (-.35, .3, 1.28), None, .008 + .03 * b, t)
     return f
 def s_count():
     """One."""

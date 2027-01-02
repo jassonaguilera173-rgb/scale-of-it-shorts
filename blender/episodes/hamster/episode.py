@@ -1,11 +1,11 @@
 """She Powered Her House With Hamsters. Times are seconds in the finished video."""
 def ease(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
-SHOTS = [('full', 3.3), ('out', 2.7), ('bill', 2.4), ('biscuit', 2.0), ('night', 2.3), ('wire', 2.5), ('tiny', 2.3), ('working', 1.3), ('math', 1.7), ('need', 3.6), ('once', 3.0), ('gets', 1.3), ('shelves', 1.4), ('switch', 1.1), ('lights', .7), ('fridge', .7), ('music', .8), ('glory', 2.0), ('snack', 1.9), ('alldo', 1.6), ('day', 3.5), ('fifty', 3.7), ('pays', 1.5), ('cta', 3.2)]
+SHOTS = [('full', 3.292), ('out', 2.417), ('bill', 2.333), ('biscuit', 1.792), ('night', 1.667), ('wire', 3.042), ('tiny', 2.417), ('working', 1.042), ('math', 1.625), ('need', 2.75), ('once', 3.583), ('gets', 0.917), ('shelves', 1.167), ('switch', 1.292), ('lights', 0.583), ('fridge', 0.708), ('music', 0.958), ('glory', 1.833), ('snack', 2.042), ('alldo', 1.167), ('day', 4.167), ('fifty', 3.708), ('pays', 1.458), ('cta', 3.292)]
 C, t = {}, 0
 for n_, d_ in SHOTS: C[n_] = t; t += round(d_ * 24) / 24
 D = dict(SHOTS)
 TEMPO = 1.0
-STARTS = [.05, 6.05, 8.5, 15.3, 18.9, 27.2, 33.2, 35.2, 42.2, 45.9, 47.4]
+STARTS = [0.05, 5.81, 8.16, 14.63, 18.11, 26.07, 31.68, 33.51, 40.89, 44.62, 46.05]
 BPM = 120
 CHORDS = [(48, 55, 60, 64), (53, 60, 65, 69), (45, 52, 57, 60), (43, 50, 55, 59)]
 QUIET = [(C['out'], C['bill'], .15), (C['night'], C['wire'], .35), (C['snack'], C['alldo'], .2), (C['pays'], C['cta'], .3)]

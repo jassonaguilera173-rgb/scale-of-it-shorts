@@ -1,10 +1,10 @@
 """He Wished for a Million Dollars. In Pennies. Times are seconds in the finished video."""
 def ease(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
-SHOTS = [('bury', 3.3), ('asked', 2.6), ('lamp', 2.3), ('rub', 1.2), ('genie', 1.7), ('wish', 2.0), ('coins', 1.2), ('whatever', 1.0), ('plink', 1.9), ('all', 1.8), ('mountain', 3.1), ('tons', 2.7), ('stack', 3.7), ('bank', 2.0), ('count', 1.6), ('years', 3.1), ('worst', 1.6), ('mint', 3.1), ('lost', 2.3), ('change', 1.8), ('cta', 3.6)]
+SHOTS = [('bury', 3.292), ('asked', 2.542), ('lamp', 2.417), ('rub', 1.042), ('genie', 1.25), ('wish', 1.917), ('coins', 1.25), ('whatever', 1), ('plink', 1.958), ('all', 1.417), ('mountain', 3.458), ('tons', 2.75), ('stack', 3.583), ('bank', 1.208), ('count', 1.208), ('years', 3.958), ('worst', 1.292), ('mint', 4.167), ('lost', 2.375), ('change', 1.833), ('cta', 3.292)]
 C, t = {}, 0
 for n_, d_ in SHOTS: C[n_] = t; t += round(d_ * 24) / 24
 TEMPO = 1.0
-STARTS = [.05, 5.95, 8.2, 15.3, 19.0, 28.5, 35.2, 42.2, 44.0]
+STARTS = [0.05, 5.94, 8.29, 14.87, 18.18, 27.99, 34.34, 42.18, 44.01]
 BPM = 118
 CHORDS = [(48, 55, 60, 64), (45, 52, 57, 60), (53, 60, 65, 69), (43, 50, 55, 59)]
 QUIET = [(C['lamp'], C['rub'], .35), (C['plink'], C['all'], .2), (C['count'], C['years'], .3), (C['change'], C['cta'], .3)]

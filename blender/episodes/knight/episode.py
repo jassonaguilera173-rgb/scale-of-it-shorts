@@ -1,11 +1,11 @@
 """A Knight Goes Through Airport Security. Times are seconds in the finished video."""
 def ease(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
-SHOTS = [('stuck', 3.3), ('forty', 2.5), ('five', 2.0), ('any', 1.4), ('look', 1.7), ('some', 1.1), ('beep1', 2.1), ('beep2', 2.1), ('line', 3.1), ('steel', 3.3), ('spread', 2.2), ('run', 1.3), ('lie', 2.0), ('mount', 2.8), ('lucky', 1.2), ('final', 2.0), ('don', 1.8), ('sprint', 2.3), ('shops', 1.3), ('over', 1.3), ('slide', 1.5), ('made', 1.0), ('horse', 2.9), ('cta', 3.0)]
+SHOTS = [('stuck', 3.083), ('forty', 3.625), ('five', 1.833), ('any', 1.208), ('look', 1.833), ('some', 1.042), ('beep1', 1.75), ('beep2', 1.75), ('line', 3.417), ('steel', 3.667), ('spread', 2.167), ('run', 1.75), ('lie', 1.542), ('mount', 2.958), ('lucky', 1), ('final', 2.042), ('don', 1.708), ('sprint', 1.917), ('shops', 1.125), ('over', 1.25), ('slide', 1.792), ('made', 0.958), ('horse', 3.375), ('cta', 3.292)]
 C, t = {}, 0
 for n_, d_ in SHOTS: C[n_] = t; t += round(d_ * 24) / 24
 D = dict(SHOTS)
 TEMPO = 1.0
-STARTS = [.05, 5.85, 7.9, 12.1, 19.4, 31.0, 34.2, 42.4, 43.4, 46.3]
+STARTS = [0.05, 6.81, 8.64, 12.74, 19.66, 31.72, 34.78, 42.67, 43.53, 46.89]
 BPM = 124
 CHORDS = [(45, 52, 57, 60), (41, 48, 53, 57), (48, 55, 60, 64), (43, 50, 55, 59)]
 QUIET = [(C['look'], C['beep1'], .3), (C['lucky'], C['final'], .35), (C['horse'], C['cta'], .35)]
