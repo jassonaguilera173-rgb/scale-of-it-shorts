@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render one 3D episode to video.mp4.
 
-Usage: render.py EPISODE_DIR [--redo SHOT ...] [--wait]
+Usage: render.py EPISODE_DIR [--frames] [--redo SHOT ...] [--wait]
 episode.json needs "scene": NAME. The shots are in blender/NAME.py and the timings in blender/episodes/NAME/.
 EPISODE_DIR/voice must hold raw.mp3 and align.json from the narration step.
 Takes about 2 hours for 70 seconds on 4 CPUs, so start it in the background. Finished frames are kept in EPISODE_DIR/frames
@@ -87,6 +87,8 @@ def main(argv):
             print(f"{s}: {'ok' if rc == 0 else f'FAILED, see {d}/{s}.log'} ({(time.time() - t0) / 60:.0f} min)", flush=True)
     if left := missing(want, frames):
         sys.exit(f"{len(left)} frames are missing, first {left[0]}. Run the same command again.")
+    if "--frames" in argv:  # stop here, so that smear.py can look for in-between frames that need rendering too
+        os.remove(pid); return 0
     tmp = f"{d}/cut.mp4"
     if subprocess.run([PY, f"{ROOT}/blender/finish.py", ep_dir, frames, f"{d}/voice", tmp]).returncode:
         sys.exit("finish.py failed")
