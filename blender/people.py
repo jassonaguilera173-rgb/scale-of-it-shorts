@@ -80,8 +80,8 @@ def blink_p(p, t, times):
 
 def text(s, size, loc, m, rot=(pi / 2, 0, 0), parent=None, depth=.004, align='CENTER'):
     import os
-    cu = bpy.data.curves.new('text', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.offset = size * .028; cu.align_x = align; cu.align_y = 'CENTER'
-    try: cu.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Montserrat.ttf'), check_existing=True)
+    cu = bpy.data.curves.new('text', 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth; cu.align_x = align; cu.align_y = 'CENTER'
+    try: cu.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Montserrat-SemiBold.ttf'), check_existing=True)
     except RuntimeError: pass
     o = bpy.data.objects.new('text', cu); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; o.parent = parent; cu.materials.append(m); return o
 
