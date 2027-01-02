@@ -101,7 +101,8 @@ def hud(d, t):
     if not c: return
     night, num, sub = c; y = 235
     tw = d.textlength(night, NIGHT); d.rounded_rectangle((W / 2 - tw / 2 - 30, y, W / 2 + tw / 2 + 30, y + 62), 31, fill='#e8323c'); d.text((W / 2, y + 31), night, font=NIGHT, fill='white', anchor='mm')
-    d.text((W / 2, y + 130), num, font=NUM, fill='white', anchor='mm', stroke_width=9, stroke_fill='#10131c')
+    wide = d.textlength(num, NUM); big = NUM if wide <= W - 130 else font(int(40 * (W - 130) / wide))   # long counters shrink to fit
+    d.text((W / 2, y + 130), num, font=big, fill='white', anchor='mm', stroke_width=9, stroke_fill='#10131c')
     if sub: d.text((W / 2, y + 215), sub, font=SUB, fill='#ffd21f', anchor='mm', stroke_width=6, stroke_fill='#10131c')
 def tag(d, t):         # small on-screen prompt near the end
     a_, b_, s = getattr(E, 'TAG', (9e9, 0, ''))
