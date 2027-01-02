@@ -10,7 +10,7 @@ from beards import hnd, cam_face
 from meat import farm, day, chicken, prof, gent, table, plate, lab, RR, bl
 from mathutils import Matrix
 FPS = 24
-SHOTS = {'hic': 2.9, 'years': 3.0, 'pig': 1.6, 'farmer': 1.8, 'hog': 2.7, 'lift': 1.4, 'falls': .9, 'up': .9, 'first': 1.1, 'pass': 2.4, 'forty': 2.2, 'night': 1.5, 'doctor': 1.6, 'bang': 2.0, 'scare': 1.5, 'still': 1.9, 'mail': 2.8, 'cures': 1.8, 'none': 1.3, 'on': 1.9, 'kids': 1.9, 'quiet': 4.2, 'pages': 1.9, 'total': 3.2, 'nobody': 2.4, 'cta': 3.4}
+SHOTS = {'hic': 2.9, 'years': 2.5, 'pig': 1.5, 'farmer': 1.9, 'hog': 2.7, 'lift': 2.05, 'falls': 0.6, 'up': 0.5, 'first': 1.1, 'pass': 2.2, 'forty': 1.75, 'night': 0.85, 'doctor': 1.25, 'bang': 2.2, 'scare': 1.35, 'still': 1.5, 'mail': 2.5, 'cures': 1.25, 'none': 1.2, 'on': 1.9, 'kids': 1.3, 'quiet': 4.8, 'pages': 1.35, 'total': 2.9, 'nobody': 2.8, 'cta': 3.4}
 FAST = {'hic', 'lift', 'falls', 'first', 'scare', 'still', 'mail', 'pages'}
 # ---------- cast ----------
 def charles(old=False, face='happy', hat=True):
@@ -119,7 +119,7 @@ def s_night():
 def s_doctor():
     """Have you tried not?"""
     lab(); p = charles(False, 'sad', False); d = prof(0, 'wow'); H = Hic(p, off=(.02, -.1, .50), size=.24); st = mat('stu', '#2a2d33', .4); cs = ball((.035, .012, .035), (0, 0, 0), mat('stl', '#d8dee6', .2, .95)); cam = Cam(33)
-    def f(t, T): stand(p); cam_face(p, .38, 2.95, 0, -.2); [arm(p, i, .2, .1, .4) for i in (0, 1)]; p['head'].rotation_euler = (0, 0, .1); stand(d); cam_face(d, -.42, 2.95, 0, .5); u = H(t, (.45, 1.15)); blink_p(p, t, (.48,)); arm(d, 0, .3, .1, .5); arm(d, 1, 1.30, -.05, .35); d['head'].rotation_euler = (.18 * bl(u - .1, .15), .0, -.15); blink_p(d, t, (.5, 1.2)); cs.location = hnd(d, 1) + Vector((.03, -.03, 0)); cam.put(lerp((.2, -.2, 1.55), (.0, .05, 1.5), ease(t / T)), (-.02, 3, 1.28), None, .006 + .01 * bl(u - .05, .1), t)
+    def f(t, T): stand(p); cam_face(p, .38, 2.95, 0, -.2); [arm(p, i, .2, .1, .4) for i in (0, 1)]; p['head'].rotation_euler = (0, 0, .1); stand(d); cam_face(d, -.42, 2.95, 0, .5); u = H(t, (.45,)); blink_p(p, t, (.48,)); arm(d, 0, .3, .1, .5); arm(d, 1, 1.30, -.05, .35); d['head'].rotation_euler = (.18 * bl(u - .1, .15), .0, -.15); blink_p(d, t, (.5, 1.2)); cs.location = hnd(d, 1) + Vector((.03, -.03, 0)); cam.put(lerp((.2, -.2, 1.55), (.0, .05, 1.5), ease(t / T)), (-.02, 3, 1.28), None, .006 + .01 * bl(u - .05, .1), t)
     return f
 def birds(n=9, seed=3): R = RR(seed); m = mat('brd3', '#3a3f4a', .8); L = []; [(lambda g: (ball((.05, .12, .05), (0, 0, 0), m, g, seg=14), ball(.045, (0, -.12, .03), m, g, seg=12), cyl(.018, .05, (0, -.175, .03), mat('pgo', '#f5a02a', .5), .002, g, (pi / 2, 0, 0)), L.append((g, [ball((.15, .06, .010), (q * .17, 0, .02), m, empty(parent=g), seg=14).parent for q in (1, -1)], R.uniform(-1, 1), R.uniform(.5, 1), R.uniform(0, 6)))))(empty()) for _ in range(n)]; return L
 def fly(B, t, o=(0, 6, .6)):

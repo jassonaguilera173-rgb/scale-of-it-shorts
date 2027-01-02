@@ -11,7 +11,7 @@ from meat import RR, bl
 from hiccups import env, copies
 FPS = 24
 SHOTS = {'bakers': 1.05, 'coffin': .75, 'duke': .9, 'all': 2.85, 'nobody': 2.0, 'window': 3.75, 'london': 2.0, 'points': 3.0, 'bet': 3.35, 'letters': 3.1, 'five': 1.45, 'knock': 1.1, 'sweeps': 1.35, 'didnt': 1.95, 'coal': .9, 'cakes': 1.0, 'pianos': .85, 'butchers': 1.2, 'lobsters': 1.0, 'tarts': 2.3, 'bank': 2.4, 'duketwo': 1.3, 'police': 1.8, 'wins': 1.4, 'caught': 1.5, 'novel': 2.8, 'cta': 3.7}
-FAST = {'knock', 'coal', 'pianos', 'lobsters', 'wins'}
+FAST = {'letters', 'tarts', 'knock', 'coal', 'pianos', 'lobsters', 'wins'}
 # ---------- places ----------
 def day(): sky('#3f8fe0', '#a8d4f2', '#f6ecd6', .95); sun((.80, .25, -.55), 4.0, '#ffeccb', .02); bpy.context.scene.view_settings.exposure = .78
 def dawn(): sky('#23386e', '#6a6fae', '#f0b08a', .55); sun((1.15, .2, -.9), 1.3, '#ffc59a', .05); area((0, -2, 4.5), (0, 5, 1.5), 3, 150, '#aebcff'); bpy.context.scene.view_settings.exposure = .8
